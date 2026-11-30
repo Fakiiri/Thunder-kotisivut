@@ -55,6 +55,7 @@ export default function CoverProduction({
             {FORMATS.map(f => (
               <option key={f} value={f}>
                 {f.replace("x", " × ")} mm
+                {f === "125x190" ? " — taskukoko" : ""}
               </option>
             ))}
           </select>
@@ -161,9 +162,9 @@ export default function CoverProduction({
       <details className="cover-production-note">
         <summary>Tekniset ohjeet ennen painoa</summary>
         <p>
-          Mitat ja hinta perustuvat käyttämäämme painatushinnastoon. Paperin, sidonnan tai
-          painotalon vaihtuessa selän leveys vahvistetaan uudelleen.
-          Kovakantinen kirja tarvitsee oman kansipohjansa.
+          Mitat ja hinta perustuvat käyttämäämme painatushinnastoon. Paperin,
+          sidonnan tai painotalon vaihtuessa selän leveys vahvistetaan
+          uudelleen. Kovakantinen kirja tarvitsee oman kansipohjansa.
         </p>
         <p>
           Kannen leikkuuvara on 5 mm. Pidä etu- ja takakannen tekstit vähintään

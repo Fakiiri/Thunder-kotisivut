@@ -68,82 +68,90 @@ describe("direct manuscript order", () => {
     );
     expect(() => pricedPdfPages(2001, p)).toThrow();
   });
-  it("stores a guest order without confirming email ownership, locks a PDF quote and retries idempotently", async () => {
-    const f = fixture(),
-      project = createProject();
-    project.production.pages = 320;
-    const requestId = randomUUID();
-    const guest = await f.vault.createGuestOrder(
-      "test@example.invalid",
-      project,
-      requestId
-    );
-    expect(await f.vault.identity(guest.session)).toBeNull();
-    await expect(f.vault.projects(guest.session)).rejects.toThrow(
-      "unauthorized"
-    );
-    const user = (await f.vault.identity(guest.session, true))!;
-    expect(await f.vault.journeyAudience(user.owner)).toBeNull();
-    const input = {
-      requestId,
-      revision: 1,
-      customer: {
-        name: "Test Author",
-        email: "test@example.invalid",
-        phone: "",
-        address: "Test road 1",
-        postal: "00100",
-        city: "Helsinki",
-      },
-      filename: "test.pdf",
-      manuscript: (await pdf(273)).toString("base64"),
-      confirmedPages: true,
-      permission: true,
-    };
-    const receipt = await f.submissions.submit(
-      guest.session,
-      guest.projectId,
-      input,
-      true
-    );
-    expect(
-      await f.submissions.submit(guest.session, guest.projectId, input, true)
-    ).toEqual(receipt);
-    expect(f.rows.size).toBe(1);
-    const { source } = await f.submissions.paymentSource(
-      guest.session,
-      receipt.id
-    );
-    expect(source.pdfPages).toMatchObject({
-      sourcePages: 273,
-      billedPages: 320,
-      blankPages: 47,
-    });
-    expect(source.pressManuscript).toBeTruthy();
-    const quote = prepareInitialPrintQuote(source, {
-      sourceDigest: source.digest,
-      pagePolicyVersion: PAGE_PRICE_POLICY_VERSION,
-      priceTermsAccepted: true,
-    });
-    expect(quote.provisional).toBe(false);
-    const other = await f.vault.createGuestOrder(
-      "test@example.invalid",
-      project,
-      randomUUID()
-    );
-    await expect(
-      f.submissions.paymentSource(other.session, receipt.id)
-    ).rejects.toThrow("not-found");
-    await expect(
-      f.submissions.submit(
+  it.each(["148x210", "125x190"])(
+    "stores a %s guest order, locks a PDF quote and retries idempotently",
+    async format => {
+      const f = fixture(),
+        project = createProject();
+      project.production.pages = 320;
+      project.production.format = format;
+      const requestId = randomUUID();
+      const guest = await f.vault.createGuestOrder(
+        "test@example.invalid",
+        project,
+        requestId
+      );
+      expect(await f.vault.identity(guest.session)).toBeNull();
+      await expect(f.vault.projects(guest.session)).rejects.toThrow(
+        "unauthorized"
+      );
+      const user = (await f.vault.identity(guest.session, true))!;
+      expect(await f.vault.journeyAudience(user.owner)).toBeNull();
+      const input = {
+        requestId,
+        revision: 1,
+        customer: {
+          name: "Test Author",
+          email: "test@example.invalid",
+          phone: "",
+          address: "Test road 1",
+          postal: "00100",
+          city: "Helsinki",
+        },
+        filename: "test.pdf",
+        manuscript: (
+          await pdf(273, ...(format.split("x").map(Number) as [number, number]))
+        ).toString("base64"),
+        confirmedPages: true,
+        permission: true,
+      };
+      const receipt = await f.submissions.submit(
         guest.session,
         guest.projectId,
-        {
-          ...input,
-          customer: { ...input.customer, email: "someone@example.invalid" },
-        },
+        input,
         true
-      )
-    ).rejects.toThrow("email-mismatch");
-  });
+      );
+      expect(
+        await f.submissions.submit(guest.session, guest.projectId, input, true)
+      ).toEqual(receipt);
+      expect(f.rows.size).toBe(1);
+      const { source } = await f.submissions.paymentSource(
+        guest.session,
+        receipt.id
+      );
+      expect(source.pdfPages).toMatchObject({
+        sourcePages: 273,
+        billedPages: 320,
+        blankPages: 47,
+      });
+      expect(source.pressManuscript).toBeTruthy();
+      const quote = prepareInitialPrintQuote(source, {
+        sourceDigest: source.digest,
+        pagePolicyVersion: PAGE_PRICE_POLICY_VERSION,
+        priceTermsAccepted: true,
+      });
+      expect(quote.provisional).toBe(false);
+      expect(quote.format).toBe(format);
+      expect(quote.totalCents).toBe(source.quote.totalCents);
+      const other = await f.vault.createGuestOrder(
+        "test@example.invalid",
+        project,
+        randomUUID()
+      );
+      await expect(
+        f.submissions.paymentSource(other.session, receipt.id)
+      ).rejects.toThrow("not-found");
+      await expect(
+        f.submissions.submit(
+          guest.session,
+          guest.projectId,
+          {
+            ...input,
+            customer: { ...input.customer, email: "someone@example.invalid" },
+          },
+          true
+        )
+      ).rejects.toThrow("email-mismatch");
+    }
+  );
 });

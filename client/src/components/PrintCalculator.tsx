@@ -19,6 +19,7 @@ const PAPER_LABELS: Record<string, string> = {
 
 // Koon nimet
 const FORMAT_LABELS: Record<string, string> = {
+  "125x190": "125 × 190 mm — taskukoko",
   "128x210": "128 × 210 mm",
   "135x210": "135 × 210 mm",
   "148x210": "148 × 210 mm",
@@ -361,7 +362,7 @@ export default function PrintCalculator() {
               <p className="text-base font-semibold text-foreground">
                 Laskettuasi hinnan voit suunnitella kannen ja tehdä tilauksen.
               </p>
-              {(
+              {
                 <Link
                   href={
                     "/kansisuunnittelija?format=" +
@@ -378,7 +379,7 @@ export default function PrintCalculator() {
                   Suunnittele kansi ja tilaa kirjat{" "}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-              )}
+              }
               {/* CTA */}
               <div className="border-t border-border/50 pt-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
                 <p className="text-sm text-muted-foreground">

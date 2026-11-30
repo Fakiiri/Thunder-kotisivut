@@ -2,7 +2,7 @@
 // Every quoted unit price: Excel price x 2.2 + VAT 13.5%, rounded to cents.
 // Only quoted combinations are included. Spine dimensions come directly from Excel.
 // DO NOT edit individual prices manually - regenerate from source Excel
-export const SOFTCOVER_PRICING = [
+const SOURCE_SOFTCOVER_PRICING = [
   {
     "format": "128x210",
     "paper": "80g Standard",
@@ -2483,6 +2483,19 @@ export const SOFTCOVER_PRICING = [
       "200": 22.17
     }
   }
+];
+
+// Pocket format approved to use exactly the 128 x 210 price and spine table.
+// Keep the actual trim size distinct throughout design, PDF validation and checkout.
+export const SOFTCOVER_PRICING = [
+  ...SOURCE_SOFTCOVER_PRICING.filter(row => row.format === "128x210").map(
+    row => ({
+      ...row,
+      format: "125x190",
+      prices: { ...row.prices },
+    })
+  ),
+  ...SOURCE_SOFTCOVER_PRICING,
 ];
 
 export const QUANTITIES = [25, 50, 75, 100, 125, 150, 175, 200];
