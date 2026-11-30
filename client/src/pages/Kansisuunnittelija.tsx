@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePricingClock } from "@/lib/usePricingClock";
 import { Link } from "wouter";
 import {
   ArrowDownToLine,
@@ -131,6 +132,7 @@ function Slider({
   );
 }
 export default function Kansisuunnittelija() {
+  usePricingClock();
   useSEO({
     title: "Kirjan kannen suunnittelu – maksuton kansisuunnittelija",
     description:

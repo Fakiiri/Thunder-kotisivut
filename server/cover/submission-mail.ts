@@ -33,14 +33,18 @@ export async function deliverSubmissionNotice(
         p.paper,
       "Sisus: " +
         (p.interior === "layout"
-          ? "Taittopalvelu 217 euroa mukana; sivumäärä ja hinta vielä vahvistettava"
+          ? "Taittopalvelu " +
+            formatMoney(saved.quote.layoutCents) +
+            " mukana; sivumäärä ja hinta vielä vahvistettava"
           : "Asiakas vahvisti valitun sivumäärän; PDF on tarkistettava"),
       saved.pdfPages
         ? `PDF: ${saved.pdfPages.sourcePages} alkuperäistä sivua, ${saved.pdfPages.billedPages} painettavaa sivua, ${saved.pdfPages.blankPages} tyhjää loppusivua. Tämän PDF:n sivumäärään ei liity lisälaskua.`
         : "Word-aineiston lopullinen sivumäärä tarkistetaan taitossa; yli 10 %:n kasvun lisälasku tehdään käsin.",
       "Laskurin hinta: " +
         formatMoney(saved.quote.totalCents!) +
-        " (sis. alv ja 50 euron toimitus)",
+        " (sis. alv ja toimitus " +
+        formatMoney(saved.quote.deliveryCents!) +
+        ")",
       "Tarkista aineisto ja hinta ennen painoa tai maksua. Liite on asiakkaan toimittama, ei virustarkastettu. Älä avaa poikkeavaa aktiivista sisältöä.",
       "Kansiversio: " + saved.projectId + ", revisio " + saved.revision,
       "Vastaa asiakkaalle yhden arkipäivän kuluessa.",

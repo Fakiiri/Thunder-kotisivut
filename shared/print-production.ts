@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SOFTCOVER_PRICING, QUANTITIES } from "./print-pricing-data";
+import { pocketOfferActive } from "./pocket-offer";
 export const BLEED_MM = 5;
 export const SAFE_MM = 5;
 export const LAYOUT_CENTS = 21700;
@@ -69,26 +70,34 @@ export function printEntry(
 }
 export function printQuote(
   p: Production,
-  deliveryCents: number | null = DELIVERY_CENTS
+  deliveryCents: number | null = DELIVERY_CENTS,
+  now = Date.now()
 ) {
   const e = printEntry(p);
   if (!e) return null;
   const unitCents = Math.round(
     (e.prices as Record<string, number>)[p.quantity] * 100
   );
-  const printCents = unitCents * p.quantity;
+  let printCents = unitCents * p.quantity;
+  let layoutCents = p.interior === "layout" ? LAYOUT_CENTS : 0;
+  if (pocketOfferActive(p.format, now)) {
+    // Allocate the discount to the existing tax-inclusive checkout lines.
+    // Assign rounding remainder to printing so the full order is exactly -10%.
+    const total = Math.round(
+      (printCents + layoutCents + (deliveryCents ?? 0)) * 0.9
+    );
+    layoutCents = Math.round(layoutCents * 0.9);
+    if (deliveryCents !== null) deliveryCents = Math.round(deliveryCents * 0.9);
+    printCents = total - layoutCents - (deliveryCents ?? 0);
+  }
   return {
-    unitCents,
+    unitCents: printCents / p.quantity,
     printCents,
-    layoutCents: p.interior === "layout" ? LAYOUT_CENTS : 0,
+    layoutCents,
     deliveryCents,
-    subtotalCents: printCents + (p.interior === "layout" ? LAYOUT_CENTS : 0),
+    subtotalCents: printCents + layoutCents,
     totalCents:
-      deliveryCents === null
-        ? null
-        : printCents +
-          (p.interior === "layout" ? LAYOUT_CENTS : 0) +
-          deliveryCents,
+      deliveryCents === null ? null : printCents + layoutCents + deliveryCents,
   };
 }
 export function coverGeometry(p: Production) {

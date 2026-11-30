@@ -8,6 +8,8 @@ import { useLang } from "@/contexts/LanguageContext";
 import { Link } from "wouter";
 import { ArrowRight, Calculator, AlertCircle, BookOpen } from "lucide-react";
 import { SOFTCOVER_PRICING, QUANTITIES } from "@/lib/pricingData";
+import { usePricingClock } from "@/lib/usePricingClock";
+import { pocketOfferActive } from "@shared/pocket-offer";
 import { printQuote } from "@shared/print-production";
 
 // Paperin nimet suomeksi
@@ -39,6 +41,7 @@ function fmt(n: number) {
 
 export default function PrintCalculator() {
   const { t } = useLang();
+  const pricingNow = usePricingClock();
   const [format, setFormat] = useState<string>("");
   const [paper, setPaper] = useState<string>("");
   const [pages, setPages] = useState<number | "">("");
@@ -97,11 +100,19 @@ export default function PrintCalculator() {
       interior: "ready",
     });
     if (!quote) return null;
-    const totalPrice = quote.printCents / 100;
+    const offer = pocketOfferActive(format, pricingNow);
+    const totalPrice = (offer ? quote.totalCents! : quote.printCents) / 100;
     const spine = entry.spine_mm;
     const is32 = Number(pages) === 32;
-    return { unitPrice, totalPrice, spine, is32 };
-  }, [format, paper, pages, qty, allFilled]);
+    return {
+      unitPrice: quote.unitCents / 100,
+      totalPrice,
+      spine,
+      is32,
+      offer,
+      deliveryPrice: quote.deliveryCents! / 100,
+    };
+  }, [format, paper, pages, qty, allFilled, pricingNow]);
 
   const handleCalc = () => {
     if (!allFilled) return;
@@ -357,7 +368,10 @@ export default function PrintCalculator() {
               )}
 
               <p className="text-sm text-muted-foreground">
-                Kotiintoimitus 50 €. Yli 200 kirjan eristä pyydä tarjous.
+                {result.offer
+                  ? "Kotiintoimitus sisältyy yllä näkyvään kokonaishintaan."
+                  : "Kotiintoimitus " + fmt(result.deliveryPrice) + " €."}{" "}
+                Yli 200 kirjan eristä pyydä tarjous.
               </p>
               <p className="text-base font-semibold text-foreground">
                 Laskettuasi hinnan voit suunnitella kannen ja tehdä tilauksen.

@@ -14,7 +14,12 @@ import { coverPdf } from "../../client/src/lib/cover/pdf";
 describe("125 x 190 pocket format", () => {
   it("exports the pocket cover with exact trim and five millimetre bleed", async () => {
     const production = { ...createProject().production, format: "125x190" };
-    const blob = coverPdf(new Uint8Array([255, 216, 255, 217]), 1, 1, production);
+    const blob = coverPdf(
+      new Uint8Array([255, 216, 255, 217]),
+      1,
+      1,
+      production
+    );
     const doc = await PDFDocument.load(await blob.arrayBuffer());
     const page = doc.getPage(0);
     const geometry = coverGeometry(production);
@@ -45,7 +50,11 @@ describe("125 x 190 pocket format", () => {
           };
           const next = { ...original, format: "125x190" };
           expect(productionSchema.parse(next)).toEqual(next);
-          expect(printQuote(next)).toEqual(printQuote(original));
+          expect(
+            printQuote(next, 5000, Date.parse("2027-01-01T00:00:00+02:00"))
+          ).toEqual(
+            printQuote(original, 5000, Date.parse("2027-01-01T00:00:00+02:00"))
+          );
           expect(coverGeometry(next)).toMatchObject({
             widthMm: 125,
             heightMm: 190,

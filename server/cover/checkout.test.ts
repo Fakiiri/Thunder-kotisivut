@@ -11,9 +11,11 @@ import { createProject } from "../../client/src/lib/cover/model";
 import { coverGeometry, printQuote } from "../../shared/print-production";
 import type { Submission } from "./submissions";
 const now = 1793090000000;
-function fixture() {
-  const project = createProject(),
-    q = printQuote(project.production)!;
+function fixture(format = "148x210", pricingAt = now) {
+  const now = pricingAt;
+  const project = createProject();
+  project.production.format = format;
+  const q = printQuote(project.production, 5000, pricingAt)!;
   const source: Submission = {
     receipt: {
       id: randomUUID(),
@@ -192,6 +194,20 @@ describe("print checkout account and quote boundaries", () => {
       )
     ).toBe(true);
   });
+  it("sends the pocket discount including delivery to Stripe as exact inclusive amounts", async () => {
+    const at = Date.parse("2026-12-15T12:00:00+02:00");
+    const f = fixture("125x190", at),
+      p = provider(f.quote, f.attempt);
+    await p.client.initialize();
+    await p.client.create(f.quote, f.attempt, at);
+    const body = new URLSearchParams(String(p.calls.at(-1)!.init?.body));
+    expect(f.quote.totalCents).toBe(62910);
+    expect(body.get("line_items[0][price_data][unit_amount]")).toBe("58410");
+    expect(body.get("line_items[1][price_data][unit_amount]")).toBe("4500");
+    expect(body.get("line_items[0][price_data][product_data][name]")).toContain(
+      "125x190"
+    );
+  });
   it("creates an exact-price session without manuscripts or contact addresses in metadata", async () => {
     const f = fixture(),
       p = provider(f.quote, f.attempt);
@@ -238,8 +254,11 @@ describe("print checkout account and quote boundaries", () => {
     expect(p.calls.some(c => c.url.endsWith("/checkout/sessions"))).toBe(false);
   });
   it("rejects a tax rate differing from the agreed 13.5 percent", async () => {
-    const f=fixture(), p=provider(f.quote,f.attempt,{percentage:25.5});
-    await expect(p.client.initialize()).rejects.toThrow("inclusive-tax-rate-required");
+    const f = fixture(),
+      p = provider(f.quote, f.attempt, { percentage: 25.5 });
+    await expect(p.client.initialize()).rejects.toThrow(
+      "inclusive-tax-rate-required"
+    );
   });
   it("rejects exclusive VAT rates that would add tax on top of the advertised price", async () => {
     const f = fixture(),

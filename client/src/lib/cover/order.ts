@@ -45,9 +45,9 @@ export function orderSummary(
     "Painatus: " + formatMoney(q.printCents) + " (sis. alv, laskurin hinnasto)",
     "Sisäsivujen taitto: " +
       (p.production.interior === "layout"
-        ? "217,00 € (sis. alv)"
+        ? formatMoney(q.layoutCents) + " (sis. alv)"
         : "Ei tilattu, asiakas toimittaa valmiin sisuksen"),
-    "Kotiintoimitus: 50,00 €",
+    "Kotiintoimitus: " + formatMoney(q.deliveryCents!),
     "Yhteensä: " + formatMoney(q.totalCents!) + " (sis. alv)",
     "Sivumäärän vahvistus: " +
       (confirmedPages

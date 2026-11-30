@@ -233,13 +233,17 @@ describe("one print production source", () => {
     expect(layout.totalCents).toBe(q.totalCents! + 21700);
     for (const entry of SOFTCOVER_PRICING)
       for (const quantity of QUANTITIES) {
-        const quote = printQuote({
-          ...p,
-          format: entry.format,
-          paper: entry.paper,
-          pages: entry.pages,
-          quantity,
-        })!;
+        const quote = printQuote(
+          {
+            ...p,
+            format: entry.format,
+            paper: entry.paper,
+            pages: entry.pages,
+            quantity,
+          },
+          5000,
+          Date.parse("2027-01-01T00:00:00+02:00")
+        )!;
         expect(quote.printCents).toBe(
           Math.round((entry.prices as Record<string, number>)[quantity] * 100) *
             quantity

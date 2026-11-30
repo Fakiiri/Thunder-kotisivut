@@ -247,8 +247,11 @@ export default function DirectCoverOrder({
               />
               <small>
                 Yksi tiedosto, enintään 8 Mt. PDF:n sivut lasketaan
-                automaattisesti. Word-aineistoon lisätään sisäsivujen taitto 217
-                € (sis. alv).
+                automaattisesti. Word-aineistoon lisätään sisäsivujen taitto{" "}
+                {formatMoney(
+                  printQuote({ ...p, interior: "layout" })!.layoutCents
+                )}{" "}
+                (sis. alv).
               </small>
             </label>
             {checking && (
@@ -268,8 +271,9 @@ export default function DirectCoverOrder({
                   </p>
                 ) : (
                   <p>
-                    Word: sivumäärä on arvio. Taittopalvelu 217 € sisältyy alla
-                    näkyvään hintaan.
+                    Word: sivumäärä on arvio. Taittopalvelu{" "}
+                    {formatMoney(quote.layoutCents)} sisältyy alla näkyvään
+                    hintaan.
                   </p>
                 )}
                 <button

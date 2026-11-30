@@ -115,7 +115,11 @@ export default function CoverProduction({
           >
             <option value="ready">Minulla on painovalmis sisus-PDF</option>
             <option value="layout">
-              Tarvitsen sisäsivujen taiton (+217 €, sis. alv)
+              Tarvitsen sisäsivujen taiton (+
+              {formatMoney(
+                printQuote({ ...p, interior: "layout" })!.layoutCents
+              )}
+              , sis. alv)
             </option>
           </select>
         </label>
@@ -155,7 +159,8 @@ export default function CoverProduction({
         {p.interior === "layout"
           ? "Sisäsivujen taitto voi muuttaa sivumäärää, hintaa ja selän leveyttä. Lopullinen kansi vahvistetaan taiton valmistuttua."
           : "PDF:n sivut lasketaan tilausvaiheessa tiedostosta ja täydennetään hinnaston seuraavaan sivumäärään tyhjillä loppusivuilla."}{" "}
-        Tämä hinnasto koskee pehmeäkantisia kirjoja. Kotiintoimitus 50 €
+        Tämä hinnasto koskee pehmeäkantisia kirjoja. Kotiintoimitus{" "}
+        {formatMoney(q.deliveryCents!)}
         sisältyy yllä näkyvään kokonaishintaan. Yli 200 kirjan tilauksista pyydä
         tarjous.
       </p>

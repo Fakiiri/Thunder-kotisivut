@@ -19,8 +19,11 @@ export default function CoverPrintNext({
         <p>
           {p.quantity} pehmeäkantista kirjaa, {p.format.replace("x", " × ")} mm,{" "}
           {p.pages} sivua: <strong>{formatMoney(q.totalCents!)}</strong>, sis.
-          alv ja 50 € kotiintoimitus
-          {p.interior === "layout" ? " sekä 217 € sisäsivutaitto" : ""}.
+          alv ja {formatMoney(q.deliveryCents!)} kotiintoimitus
+          {p.interior === "layout"
+            ? " sekä " + formatMoney(q.layoutCents) + " sisäsivutaitto"
+            : ""}
+          .
         </p>
         <p>
           Lataa kansiluonnos ja työtiedosto talteen. Siirry tarjouspyyntöön,
