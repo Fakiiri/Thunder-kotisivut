@@ -54,8 +54,8 @@ export default function Meista() {
       value: ae?.statsTimeValue ?? "4–8 viikkoa",
     },
     {
-      label: ae?.statsRoyalty ?? "Painetun kirjan tekijänpalkkio painokulun jälkeen",
-      value: ae?.statsRoyaltyValue ?? "60 %",
+      label: ae?.statsRoyalty ?? "Kirjailijan osuus Thunderille tilittyvästä nettokorvauksesta",
+      value: ae?.statsRoyaltyValue ?? "90 %",
     },
     {
       label: ae?.statsRights ?? "Oikeudet",

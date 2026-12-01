@@ -43,7 +43,7 @@ Lue vertailu: [Omakustannekirja vai perinteinen kustantamo?](/oppaat/omakustanne
 ## Mitä saat, kun julkaiset Thunderin kautta
 
 - **Oikeudet pysyvät sinulla.** Aina.
-- **Tekijänpalkkio 60 % kirjailijalle ja 40 % Thunderille**, sopimuksessa määritellystä jakoperusteesta.
+- **Tekijänpalkkio 90 % kirjailijalle ja 10 % Thunderille**, Thunderille teoksen myynnistä tilittyvästä nettokorvauksesta.
 - **Tavoiteaikataulu noin 4–8 viikkoa** valmiista aineistosta, teoskohtaisesti sovittuna.
 - **Äänikirja mukana jo pienimmässä paketissa.** Äänikirjat ovat Suomessa suosittuja, ja moni lukija löytää kirjan nykyään Storytelista, BookBeatista tai Nextorysta.
 - **Jakelu kirjakauppoihin ja kirjastoihin** Printti-paketissa.

@@ -1,4 +1,5 @@
 // Thunder Kustannus — Sopimusehdot v2 (vaalea)
+import { ROYALTY_COPY } from "@/lib/royalties";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { COMPANY } from "@/lib/data";
@@ -19,7 +20,7 @@ export default function Sopimusehdot() {
           <div className="mb-12">
             <span className="orange-line" />
             <h1 className="thunder-heading text-4xl md:text-5xl text-foreground mb-4">Sopimusehdot</h1>
-            <p className="text-muted-foreground text-sm">Päivitetty 28.4.2025 — {COMPANY.legalName}</p>
+            <p className="text-muted-foreground text-sm">Päivitetty 1.12.2026 — {COMPANY.legalName}</p>
           </div>
 
           <div className="space-y-10 text-foreground/70 text-base leading-relaxed">
@@ -55,7 +56,7 @@ export default function Sopimusehdot() {
               },
               {
                 n: "5", title: "Tekijänpalkkiot ja maksaminen",
-                body: "Tekijänpalkkiot maksetaan neljännesvuosittain (maaliskuu, kesäkuu, syyskuu, joulukuu). Kirjailija saa yksityiskohtaiset myyntiraportit kaikista jakelukanavista.",
+                body: ROYALTY_COPY.fi + " Ehto on voimassa 25.11.2026 alkaen myös nykyisille ja sopimusvaiheessa oleville asiakkaille ilman erillistä sopimusmuutosta. Jos kirjailija ei hyväksy muutosta, hän voi ottaa yhteyttä osoitteeseen info@thunderkustannus.fi. Tekijänpalkkiot maksetaan neljännesvuosittain (maaliskuu, kesäkuu, syyskuu, joulukuu). Kirjailija saa yksityiskohtaiset myyntiraportit kaikista jakelukanavista.",
               },
               {
                 n: "6", title: "Sopimuksen kesto ja irtisanominen",

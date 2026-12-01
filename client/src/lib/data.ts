@@ -75,7 +75,7 @@ Oman kirjan julkaiseminen on helpompaa kuin koskaan ennen. Omakustantaminen on k
 
 ## Mitä omakustantaminen tarkoittaa?
 
-Omakustantaminen (self-publishing) tarkoittaa, että kirjailija itse vastaa kirjan saattamisesta jakeluun. Toisin kuin perinteisessä kustantamisessa, kirjailija säilyttää täyden kontrollin sisältöön, hintaan ja tekijänoikeuksiin. Tämä tarkoittaa myös, että suurempi osa myyntituloista jää kirjailijalle itselleen: tyypillisesti 60–70 % verrattuna perinteisen kustantamon 8–15 prosenttiin.
+Omakustantaminen (self-publishing) tarkoittaa, että kirjailija itse vastaa kirjan saattamisesta jakeluun. Toisin kuin perinteisessä kustantamisessa, kirjailija säilyttää täyden kontrollin sisältöön, hintaan ja tekijänoikeuksiin. Thunder Kustannuksella kirjailija saa 90 % Thunderille teoksen myynnistä tilittyvästä nettokorvauksesta.
 
 Thunder Kustannuksella kirjailija maksaa julkaisuprosessista, mutta saa halutessaan ammattilaisten avun taittoon, kansisuunnitteluun, ISBN-tunnukseen ja jakeluun ilman, että luovuttaa oikeuksiaan tai kontrolliaan.
 
@@ -161,7 +161,7 @@ Thunder Kustannus tarjoaa parhaan yhdistelmän: kirjailija säilyttää kontroll
 
 **Julkaisu 4–8 viikossa.** Kun käsikirjoitus on valmis, prosessi etenee nopeasti. Ei odottelua, ei hylkäyskirjeitä.
 
-**Kirjailija saa 60–70 % myyntituloista.** Hybridikustantamon mallissa kirjailija maksaa julkaisuprosessista kerran ja saa sen jälkeen suurimman osan myyntituloista itselleen.
+**Kirjailija saa 90 % Thunderille tilittyvästä nettokorvauksesta.** Thunderin osuus on 10 %. Tämä koskee painettuja kirjoja, e-kirjoja ja äänikirjoja.
 
 **Täysi kontrolli sisältöön ja hintaan.** Sinä päätät, mitä kirjassasi sanotaan, miltä se näyttää ja mihin hintaan sitä myydään. Kustantamo ei voi vaatia muutoksia sisältöön.
 
@@ -179,11 +179,11 @@ Asiantuntijakirja on yksi tehokkaimmista markkinointivälineistä. Se rakentaa u
 
 ## Vertailutaulukko
 
-| Kriteeri | Perinteinen kustantamo | Hybridikustantamo |
+| Kriteeri | Perinteinen kustantamo | Thunder Kustannus |
 |---|---|---|
 | Hyväksymisprosentti | n. 2 % | 100 % |
 | Aika julkaisuun | 1–3 vuotta | 4–8 viikkoa |
-| Kirjailijan rojaltit | 8–26 % | 60–70 % |
+| Kirjailijan rojaltit | Sopimuksen mukaan | 90 % Thunderille tilittyvästä nettokorvauksesta |
 | Oikeudet | Kustantamolla | Kirjailijalla |
 | Kontrolli sisältöön | Rajattu | Täysi |
 | Kustannus kirjailijalle | 0 € (ennakko) | Palvelupaketti |
@@ -587,26 +587,22 @@ Julkaisumalli vaikuttaa suoraan siihen, kuinka suuren osan myyntituloista kirjai
 | Julkaisumalli | Kirjailijan osuus |
 |---|---|
 | Perinteinen kustantamo | 8–15 % |
-| Hybridikustantamo (painettu) | 50–70 % |
-| Hybridikustantamo (e-kirja) | 60–70 % |
+| Thunder Kustannus (painettu) | 90 % Thunderille tilittyvästä nettokorvauksesta |
+| Thunder Kustannus (e-kirja ja äänikirja) | 90 % Thunderille tilittyvästä nettokorvauksesta |
 | Amazon KDP (e-kirja, hinta 2,99–9,99 €) | 70 % |
-| Suoratoistopalvelut (äänikirja) | 25–40 % |
+| Thunderin kautta jaeltu äänikirja | 90 % Thunderille tilittyvästä nettokorvauksesta |
 
 ## Esimerkkilaskelma: 500 kappaleen myynti
 
-Oletetaan, että kirjasi myy 500 kappaletta painettuna (hinta 25 €) ja 200 kappaletta e-kirjana (hinta 12 €).
+Seuraava on laskuesimerkki, ei myyntiennuste. Oletetaan, että myydään 500 painettua kirjaa ja 200 e-kirjaa. Thunderille tilittyvä nettokorvaus on esimerkissä 15 € painettua kirjaa ja 8 € e-kirjaa kohden. Nämä ovat tilityssummia, eivät kirjakaupan kuluttajahintoja.
 
-**Perinteinen kustantamo (12 % rojaltit):**
-- Painettu: 500 × 25 € × 12 % = 1 500 €
-- E-kirja: 200 × 12 € × 12 % = 288 €
-- Yhteensä: 1 788 €
+**Thunder Kustannus – kirjailijan osuus 90 %:**
+- Painettu: 500 × 15 € × 90 % = 6 750 €
+- E-kirja: 200 × 8 € × 90 % = 1 440 €
+- Kirjailijalle yhteensä: 8 190 €
+- Thunderin osuus 10 %: 910 €
 
-**Hybridikustantamo (60 % painettu, 75 % e-kirja):**
-- Painettu: 500 × 25 € × 60 % = 7 500 €
-- E-kirja: 200 × 12 € × 75 % = 1 800 €
-- Yhteensä: 9 300 €
-
-Ero on merkittävä: 9 300 € vs. 1 788 €.
+Nettokorvaus on Thunderille tilittyvä veroton korvaus myyntikanavan tai jakelijan omien vähennysten jälkeen. Lopullinen tilitys määräytyy todellisten myyntiraporttien mukaan. Sama 90 %:n osuus koskee myös äänikirjoja.
 
 ## Äänikirjan tulot
 
@@ -728,7 +724,7 @@ Amazon KDP:ssä e-kirjan hinta 2,99–9,99 € tuo 70 % rojaltit; alle 2,99 € 
 | Tuotantokustannus | Matala | Korkea |
 | Varastointi | Ei tarvita | Tarvitaan |
 | Jakelu | Välitön | 2–4 viikkoa |
-| Rojaltit kirjailijalle | 60–70 % | 50–60 % |
+| Rojaltit Thunderilla | 90 % Thunderille tilittyvästä nettokorvauksesta | 90 % Thunderille tilittyvästä nettokorvauksesta |
 | Lukijakokemus | Skaalautuva | Fyysinen |
 | Kirjastojakelu | Mahdollinen | Mahdollinen |
 

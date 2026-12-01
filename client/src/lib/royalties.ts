@@ -1,0 +1,4 @@
+export const ROYALTY_COPY = {
+  "fi": "Kirjailija saa 90 % Thunderille teoksen myynnistä tilittyvästä nettokorvauksesta. Thunderin osuus on 10 %. Malli koskee painettuja kirjoja, e-kirjoja ja äänikirjoja sekä nykyisiä ja uusia asiakkaita. Nettokorvaus tarkoittaa Thunderille myyntikanavalta tai jakelijalta tilittyvää verotonta korvausta kanavan omien vähennysten jälkeen, ei kirjakaupan kuluttajahintaa.",
+  "en": "The author receives 90% of the net proceeds remitted to Thunder from sales of the work. Thunder receives 10%. This applies to printed books, ebooks and audiobooks, for both existing and new customers. Net proceeds means the VAT-exclusive amount remitted to Thunder by the sales channel or distributor after that channel’s deductions, rather than the retail price paid by the reader."
+};
