@@ -13,6 +13,11 @@ export interface Book {
 }
 
 export const books: Book[] = [
+  { category: "printed", image: "/images/books/Alex_Saarman_Olutta.jpg", title: "100 syytä miksi sinun pitäisi juoda olutta", author: "Alex Saarman", width: 1072, height: 1467 },
+  { category: "printed", image: "/images/books/Jesse_Nissinen_Rockport.jpg", title: "Rockport", author: "Jesse Nissinen", width: 1072, height: 1467 },
+  { category: "printed", image: "/images/books/Kustaa_Hemgard_Nayt.jpg", title: "Näyt", author: "Kustaa Hemgård", width: 1072, height: 1467 },
+  { category: "printed", image: "/images/books/Sami_Laine_Johtamisen_hetket.jpg", title: "Johtamisen hetket", author: "Sami Laine", width: 1072, height: 1467 },
+  { category: "printed", image: "/images/books/Tapio_Utunen_Pallolla_pelataan.jpg", title: "Pallolla pelataan", author: "Tapio Utunen", width: 1072, height: 1467 },
   { category: "printed", image: "/images/books/Berattelsen_Tiina.jpg", title: "Berättelsen om gräsanden, katten, höken och nio nyfödda andungar", author: "Tiina Piipponen", width: 1072, height: 1467,
     description: "Fia-sinisorsa hautoo yhdeksää munaansa kesämökin vieressä. Kun mökille saapuvat lapset, koira ja kissa, pesäpaikan rauha rikkoutuu. Tiina Piipposen kuvitettu tarina on saatavilla painettuna kirjana." },
   { category: "publications", image: "/images/books/Noita_Sisko.jpg", formats: ["audio"], title: "Noita Hassuttelija", author: "Sisko Vainio", width: 1122, height: 1402,
