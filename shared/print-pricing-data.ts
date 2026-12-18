@@ -500,7 +500,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 64,
     "spine_mm": 4,
@@ -516,7 +516,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 96,
     "spine_mm": 5.7,
@@ -532,7 +532,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 128,
     "spine_mm": 7.3,
@@ -548,7 +548,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 160,
     "spine_mm": 9,
@@ -564,7 +564,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 192,
     "spine_mm": 10.7,
@@ -580,7 +580,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 224,
     "spine_mm": 12.4,
@@ -596,7 +596,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 256,
     "spine_mm": 14.1,
@@ -612,7 +612,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 320,
     "spine_mm": 17.4,
@@ -628,7 +628,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 400,
     "spine_mm": 21.6,
@@ -644,7 +644,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "80g Standard",
     "pages": 500,
     "spine_mm": 27,
@@ -660,7 +660,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 64,
     "spine_mm": 4.7,
@@ -676,7 +676,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 96,
     "spine_mm": 6.7,
@@ -692,7 +692,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 128,
     "spine_mm": 8.7,
@@ -708,7 +708,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 160,
     "spine_mm": 10.7,
@@ -724,7 +724,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 192,
     "spine_mm": 12.7,
@@ -740,7 +740,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 224,
     "spine_mm": 14.7,
@@ -756,7 +756,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 256,
     "spine_mm": 16.8,
@@ -772,7 +772,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 320,
     "spine_mm": 20.8,
@@ -788,7 +788,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 400,
     "spine_mm": 25.8,
@@ -804,7 +804,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "100g Standard",
     "pages": 500,
     "spine_mm": 32.1,
@@ -820,7 +820,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 32,
     "spine_mm": 3.1,
@@ -836,7 +836,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 64,
     "spine_mm": 5.4,
@@ -852,7 +852,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 96,
     "spine_mm": 7.7,
@@ -868,7 +868,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 128,
     "spine_mm": 10,
@@ -884,7 +884,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 160,
     "spine_mm": 12.3,
@@ -900,7 +900,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 192,
     "spine_mm": 14.6,
@@ -916,7 +916,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 224,
     "spine_mm": 16.9,
@@ -932,7 +932,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 256,
     "spine_mm": 19.2,
@@ -948,7 +948,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 320,
     "spine_mm": 23.8,
@@ -964,7 +964,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 400,
     "spine_mm": 29.6,
@@ -980,7 +980,7 @@ const SOURCE_SOFTCOVER_PRICING = [
     }
   },
   {
-    "format": "135x210",
+    "format": "135x215",
     "paper": "120g Standard",
     "pages": 500,
     "spine_mm": 36.8,

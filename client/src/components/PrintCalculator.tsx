@@ -23,7 +23,7 @@ const PAPER_LABELS: Record<string, string> = {
 const FORMAT_LABELS: Record<string, string> = {
   "125x190": "125 × 190 mm — taskukoko",
   "128x210": "128 × 210 mm",
-  "135x210": "135 × 210 mm",
+  "135x215": "135 × 215 mm",
   "148x210": "148 × 210 mm",
   "170x240": "170 × 240 mm",
   "210x297": "210 × 297 mm",
