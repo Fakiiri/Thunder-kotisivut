@@ -172,7 +172,7 @@ it("takes PDF/Word orders without email login; deduplicates checkout; isolates c
     expect(wr.status).toBe(201);
     const wi = await wr.json();
     expect(checkouts.get(wi.id)!.quote).toMatchObject({
-      layoutCents: 21700,
+      layoutCents: 14500,
       provisional: true,
     });
     expect((await post({ ...input, website: "spam" })).status).toBe(422);

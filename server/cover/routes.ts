@@ -14,6 +14,9 @@ export type CoverRouteOptions = {
   directOrderEnabled?: boolean;
   submissions?: CoverSubmissions | null;
   checkout?: CoverCheckoutService | null;
+  productionPackage?: (
+    id: string
+  ) => Promise<{ isbn: string; zip: string; cover: string }>;
   prepress?: {
     inspect: (project: unknown, confirmed: boolean) => Promise<unknown>;
     export: (
@@ -330,9 +333,13 @@ export function registerCoverRoutes(app: Express, config: CoverRouteOptions) {
             .vault!.discardGuestOrder(createdGuestSession)
             .catch(() => {});
         const reason = e instanceof Error ? e.message : "";
+        const productionError =
+          reason.startsWith("Kannen painotarkistus:") ||
+          reason.startsWith("ISBN-tunnukset");
         res
           .status(
-            e instanceof z.ZodError ||
+            productionError ||
+              e instanceof z.ZodError ||
               [
                 "invalid-file",
                 "pdf-size-mismatch",
@@ -349,8 +356,9 @@ export function registerCoverRoutes(app: Express, config: CoverRouteOptions) {
                   : 503
           )
           .json({
-            error:
-              reason === "pdf-size-mismatch"
+            error: productionError
+              ? reason
+              : reason === "pdf-size-mismatch"
                 ? "PDF:n sivukoko ei vastaa valittua kirjakokoa."
                 : reason === "page-count-mismatch"
                   ? "PDF:n sivumäärä on muuttunut. Valitse tiedosto uudelleen."
@@ -405,6 +413,15 @@ export function registerCoverRoutes(app: Express, config: CoverRouteOptions) {
         res.sendStatus(403);
         return;
       }
+      if (config.productionPackage && view.layoutCents === 0) {
+        const pack = await config.productionPackage(id);
+        res.setHeader(
+          "Content-Disposition",
+          'attachment; filename="kansi-5mm-CMYK.pdf"'
+        );
+        res.type("pdf").send(Buffer.from(pack.cover, "base64"));
+        return;
+      }
       const { source } = await config.submissions!.paymentSource(
         token(req),
         id
@@ -416,6 +433,33 @@ export function registerCoverRoutes(app: Express, config: CoverRouteOptions) {
       res.type("pdf").send(await exportReviewCover(source.project));
     } catch {
       res.sendStatus(404);
+    }
+  });
+  router.get("/checkout/:id/production", async (req, res) => {
+    try {
+      const id = String(req.params.id),
+        view = await config.checkout!.preview(token(req), id);
+      if (view.state !== "paid") {
+        res.sendStatus(403);
+        return;
+      }
+      if (!config.productionPackage) {
+        res.sendStatus(503);
+        return;
+      }
+      const pack = await config.productionPackage(id);
+      res.setHeader(
+        "Content-Disposition",
+        'attachment; filename="painotilaus.zip"'
+      );
+      res.type("application/zip").send(Buffer.from(pack.zip, "base64"));
+    } catch {
+      res
+        .status(409)
+        .json({
+          error:
+            "Tuotantopakettia valmistellaan tai aineisto tarvitsee erillisen taittotyön. Ota tarvittaessa yhteyttä Thunderille.",
+        });
     }
   });
   router.get("/checkout/:id", async (req, res) => {

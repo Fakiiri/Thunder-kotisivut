@@ -36,11 +36,13 @@ export function coverRequestMessage(search: string): string {
     "Painos: " + p.quantity + " kpl",
     "Sisäsivujen taitto: " +
       (p.interior === "layout"
-        ? "tarvitaan, 217 € sis. alv"
+        ? "tarvitaan, " + formatMoney(price.layoutCents) + " sis. alv"
         : "oma painovalmis PDF"),
     "Laskurin kokonaishinta: " +
       formatMoney(price.totalCents!) +
-      " (sis. alv ja 50 € kotiintoimitus).",
+      " (sis. alv ja " +
+      formatMoney(price.deliveryCents!) +
+      " kotiintoimitus).",
     "Kansiluonnoksen painokelpoisuus ja lopullinen tilaus vahvistetaan erikseen.",
   ].join("\n");
 }

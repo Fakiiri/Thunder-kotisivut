@@ -4,6 +4,11 @@ import { pocketOfferActive } from "./pocket-offer";
 export const BLEED_MM = 5;
 export const SAFE_MM = 5;
 export const LAYOUT_CENTS = 21700;
+export function layoutPriceCents(format: string) {
+  return ["125x190", "135x215", "148x210"].includes(format)
+    ? 14500
+    : LAYOUT_CENTS;
+}
 export const DELIVERY_CENTS = 5000;
 export const productionSchema = z
   .object({
@@ -79,7 +84,7 @@ export function printQuote(
     (e.prices as Record<string, number>)[p.quantity] * 100
   );
   let printCents = unitCents * p.quantity;
-  let layoutCents = p.interior === "layout" ? LAYOUT_CENTS : 0;
+  let layoutCents = p.interior === "layout" ? layoutPriceCents(p.format) : 0;
   if (pocketOfferActive(p.format, now)) {
     // Allocate the discount to the existing tax-inclusive checkout lines.
     // Assign rounding remainder to printing so the full order is exactly -10%.

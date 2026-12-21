@@ -254,6 +254,16 @@ export default function DirectCoverOrder({
                 (sis. alv).
               </small>
             </label>
+            <p className="text-sm">
+              <a
+                href="/oppaat/kirjan-taitto-wordissa"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                Ohje: tee kirjan sisäsivujen taitto Wordissa
+              </a>
+            </p>
             {checking && (
               <p role="status">
                 Tarkistetaan tiedostoa ja lasketaan PDF:n sivuja…
@@ -346,8 +356,25 @@ export default function DirectCoverOrder({
               </label>
             </div>
             <p className="cover-order-note">
-              {kind === "pdf" ? PDF_PRICE_NOTICE : PAGE_PRICE_NOTICE}
+              {kind === "pdf"
+                ? PDF_PRICE_NOTICE
+                : kind === "docx"
+                  ? PAGE_PRICE_NOTICE
+                  : "Valitse sisus-PDF tai erikseen taitettava Word-tiedosto. Tiedostotyypin hintaehdot näytetään valinnan jälkeen."}
             </p>
+            {kind === "pdf" && (
+              <p>
+                Kansi tarkistetaan ennen maksua. Maksun jälkeen muodostamme
+                automaattisesti CMYK-kannen ISBN-viivakoodilla ja 5 mm:n
+                leikkuuvaroilla sekä kokoamme kannen, sisuksen ja toimitustiedot
+                yhdeksi tuotantopaketiksi. Jätä esikatselussa näkyvä
+                viivakoodialue tyhjäksi. Uusi ISBN varataan tälle maksetulle
+                tilaukselle. Jos kirjallasi on jo ISBN tai tilaat muuttumatonta
+                lisäpainosta,
+                <a href="/tarjouspyynto"> pyydä lisäpainostarjous</a>, jotta
+                nykyinen tunnus säilyy.
+              </p>
+            )}
             <p>{MANUAL_REVIEW_NOTICE}</p>
             <label className="cover-order-check">
               <input
@@ -361,9 +388,13 @@ export default function DirectCoverOrder({
                 hintaehdon ja tietojeni sekä aineiston toimittamisen Thunder
                 Kustannukselle tilauksen toteuttamiseksi. Vastaan toimittamani
                 aineiston sisällöstä.
+                {kind === "pdf" &&
+                  " Olen tarkistanut kannen tekstit, kuvan ja asettelun. Hyväksyn tämän kansiversion, automaattisesti lisättävän ISBN-viivakoodin sekä sisuksen painettavaksi. PDF on valmis painoaineisto; oikoluku ja korjaustaitto eivät sisälly tilaukseen."}
                 {kind === "pdf"
                   ? " Vastaan PDF:n taitosta ja hyväksyn ilmoitettujen tyhjien loppusivujen lisäämisen."
-                  : " Word-aineistoni taitetaan erikseen, ja hyväksyn yllä olevan sivumääräehdon."}{" "}
+                  : kind === "docx"
+                    ? " Word-aineistoni taitetaan erikseen, ja hyväksyn yllä olevan sivumääräehdon."
+                    : ""}{" "}
                 <a href="/tietosuoja" target="_blank" rel="noreferrer">
                   Tietosuoja
                 </a>{" "}

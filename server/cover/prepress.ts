@@ -16,6 +16,7 @@ import {
   type CoverTextRun,
 } from "../../client/src/lib/cover/render";
 import { registerCoverFonts, coverFontFile } from "./fonts";
+import { ean13Bits, isbnBox, normalizeIsbn } from "../../shared/isbn";
 export type PressProfile = {
   id: string;
   icc: string;
@@ -97,7 +98,14 @@ export async function exportReviewCover(project: CoverProject) {
   const sc = await scene(projectSchema.parse(project), true);
   const { coverPdf } = await import("../../client/src/lib/cover/pdf");
   const jpeg = sc.canvas.toBuffer("image/jpeg");
-  return Buffer.from(await coverPdf(new Uint8Array(jpeg),sc.canvas.width,sc.canvas.height,project.production).arrayBuffer());
+  return Buffer.from(
+    await coverPdf(
+      new Uint8Array(jpeg),
+      sc.canvas.width,
+      sc.canvas.height,
+      project.production
+    ).arrayBuffer()
+  );
 }
 export async function inspectCover(
   input: unknown,
@@ -250,6 +258,7 @@ export async function exportPressCover(
     interiorPageCount?: number;
     acknowledgedFingerprint?: string;
     proof?: boolean;
+    isbn?: string;
   } = {}
 ) {
   const result = await inspectCover(input, profile, options),
@@ -330,6 +339,47 @@ export async function exportPressCover(
     const width = doc.widthOfString(r.text),
       x = r.align === "center" ? -width / 2 : r.align === "right" ? -width : 0;
     doc.text(r.text, x, 0, { lineBreak: false, baseline: r.baseline });
+    doc.restore();
+  }
+  if (options.isbn && !options.proof) {
+    const isbn = normalizeIsbn(options.isbn),
+      bits = ean13Bits(isbn);
+    const box = isbnBox(sc.g.widthMm, sc.g.heightMm),
+      mm = 72 / 25.4;
+    const x = (5 + box.x) * mm,
+      y = (5 + box.y) * mm;
+    doc.save();
+    doc
+      .rect(x, y, box.width * mm, box.height * mm)
+      .fillColor([0, 0, 0, 0])
+      .fill();
+    doc.font(coverFontFile(true, false)).fontSize(7).fillColor([0, 0, 0, 100]);
+    doc.text("ISBN " + isbn, x, y + 0.8 * mm, {
+      width: 40 * mm,
+      align: "center",
+      lineBreak: false,
+    });
+    const module = 0.33 * mm,
+      start = x + (40 * mm - 113 * module) / 2 + 11 * module;
+    for (let i = 0; i < bits.length; i++)
+      if (bits[i] === "1") {
+        const guard = i < 3 || (i >= 45 && i < 50) || i >= 92;
+        doc
+          .rect(
+            start + i * module,
+            y + 4 * mm,
+            module,
+            (guard ? 19.95 : 18.3) * mm
+          )
+          .fillColor([0, 0, 0, 100])
+          .fill();
+      }
+    doc.text(
+      isbn[0] + " " + isbn.slice(1, 7) + " " + isbn.slice(7),
+      x,
+      y + 24 * mm,
+      { width: 40 * mm, align: "center", lineBreak: false }
+    );
     doc.restore();
   }
   if (options.proof) {

@@ -11,6 +11,9 @@ export async function deliverSubmissionNotice(
   request: typeof fetch = fetch
 ) {
   const saved = crypto.open<Submission>(job.row);
+  // Ready PDF orders are delivered once, as a complete package after verified payment.
+  // Unpaid submissions must never look like executable production orders.
+  if (saved.directOrder && saved.pdfPages && !saved.receipt.provisional) return;
   const p = saved.project.production,
     c = saved.customer;
   const body = {

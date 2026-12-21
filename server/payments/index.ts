@@ -6,7 +6,12 @@ import {
   verifyStripeSignature,
   type PackageLists,
 } from "./core";
-import { customerMessage, ownerMessage, type ResponseWindow } from "./messages";
+import {
+  customerMessage,
+  ownerMessage,
+  escapeHtml,
+  type ResponseWindow,
+} from "./messages";
 import { mysqlOrderStore, type OrderJob, type OrderStore } from "./store";
 
 type PaymentOptions = {
@@ -106,9 +111,34 @@ export async function deliverOrderJob(
     responseWindow: ResponseWindow;
     request?: typeof fetch;
     packageLists?: PackageLists;
+    productionAttachment?: (
+      requestId: string,
+      sessionId: string
+    ) => Promise<{
+      attachments: { name: string; content: string }[];
+      details: string;
+    } | null>;
   }
 ) {
   const request = settings.request || fetch;
+  // Only a verified paid cover order may generate/receive the production bundle.
+  let productionAttachment: {
+    attachments: { name: string; content: string }[];
+    details: string;
+  } | null = null;
+  if (
+    job.kind === "owner" &&
+    job.order.coverRequestId &&
+    job.order.coverPriceLocked
+  ) {
+    if (!settings.productionAttachment)
+      throw Error("Production package delivery unavailable");
+    productionAttachment = await settings.productionAttachment(
+      job.order.coverRequestId,
+      job.order.sessionId
+    );
+    if (!productionAttachment) throw Error("Production package is not ready");
+  }
   const url =
     job.kind === "buyer-list"
       ? "https://api.brevo.com/v3/contacts"
@@ -139,9 +169,42 @@ export async function deliverOrderJob(
           ...(job.kind === "owner"
             ? ownerMessage(job.order, settings.responseWindow)
             : customerMessage(job.order, settings.responseWindow)),
+          ...(productionAttachment
+            ? {
+                attachment: productionAttachment.attachments,
+                ...(() => {
+                  const message = ownerMessage(
+                    job.order,
+                    settings.responseWindow
+                  );
+                  return {
+                    textContent:
+                      message.textContent +
+                      "\n\n" +
+                      productionAttachment!.details,
+                    htmlContent:
+                      '<pre style="white-space:pre-wrap;font-family:Arial,sans-serif">' +
+                      escapeHtml(
+                        message.textContent +
+                          "\n\n" +
+                          productionAttachment!.details
+                      ) +
+                      "</pre>",
+                  };
+                })(),
+              }
+            : {}),
           headers: { idempotencyKey: job.providerKey },
           tags: ["paid-order", job.order.packageId],
         };
+  if (
+    job.kind !== "buyer-list" &&
+    Buffer.byteLength(JSON.stringify(body), "utf8") > 18_000_000
+  )
+    throw Object.assign(
+      new Error("Order email exceeds the safe Brevo size limit"),
+      { retryable: false }
+    );
   const result = await request(url, {
     method: "POST",
     signal: AbortSignal.timeout(10_000),
@@ -220,6 +283,11 @@ export function configureOrderAutomation(app: Express) {
             buyerListId,
             packageLists,
             responseWindow: responseWindow as ResponseWindow,
+            productionAttachment: async (requestId, sessionId) => {
+              if (typeof app.locals.coverProductionAttachment !== "function")
+                throw Error("Production package unavailable");
+              return app.locals.coverProductionAttachment(requestId, sessionId);
+            },
           });
           await store.finish(job);
         } catch (error) {

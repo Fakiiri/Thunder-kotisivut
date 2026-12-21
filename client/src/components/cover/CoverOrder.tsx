@@ -376,9 +376,11 @@ export default function CoverOrder({
               </label>
             ) : (
               <p className="cover-order-note">
-                Sisäsivujen taitto 217 € (sis. alv) on lisätty. Oikoluku ja
-                sisällön muokkaus eivät sisälly tähän. Vahvistamme lopullisen
-                sivumäärän, selän ja hinnan taiton jälkeen.
+                Sisäsivujen taitto{" "}
+                {formatMoney(printQuote(p.production)!.layoutCents)} (sis. alv)
+                on lisätty. Oikoluku ja sisällön muokkaus eivät sisälly tähän.
+                Vahvistamme lopullisen sivumäärän, selän ja hinnan taiton
+                jälkeen.
               </p>
             )}
             <label className="cover-order-check">

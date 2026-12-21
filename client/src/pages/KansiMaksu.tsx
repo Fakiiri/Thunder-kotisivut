@@ -234,8 +234,21 @@ export default function KansiMaksu() {
                   href={"/api/cover/checkout/" + id + "/cover"}
                   className="inline-block mt-4 underline font-semibold"
                 >
-                  Lataa tilauksesi kansi PDF:nä
+                  {data.layoutCents === 0
+                    ? "Lataa painokansi viivakoodeineen (PDF)"
+                    : "Lataa kannen esikatselu (PDF)"}
                 </a>
+                {data.layoutCents === 0 && (
+                  <p>
+                    <a
+                      className="inline-block mt-4 underline font-semibold"
+                      href={"/api/cover/checkout/" + id + "/production"}
+                    >
+                      Lataa koko tuotantopaketti: kansi, sisus ja toimitustiedot
+                      (ZIP)
+                    </a>
+                  </p>
+                )}
               </div>
             ) : data.state === "review" ? (
               <p role="status">

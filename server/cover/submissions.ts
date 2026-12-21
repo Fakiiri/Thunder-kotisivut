@@ -212,7 +212,11 @@ export class CoverSubmissions {
     private vault: CoverVault,
     private repo: SubmissionRepository,
     private crypt: VaultCrypto,
-    private now = Date.now
+    private now = Date.now,
+    private checkReadyCover?: (
+      project: CoverProject,
+      interior: Buffer
+    ) => Promise<void>
   ) {}
   private key(owner: string, requestId: string) {
     return owner + ":" + requestId;
@@ -271,6 +275,7 @@ export class CoverSubmissions {
         ? await preparePdf(bytes, p.production)
         : null;
     if (pdf && p.production.interior !== "ready") throw Error("invalid-file");
+    if (pdf && this.checkReadyCover) await this.checkReadyCover(p, pdf.bytes);
     const quote = printQuote(p.production);
     if (!quote || quote.totalCents === null) throw Error("quote-required");
     const receipt: SubmissionReceipt = {

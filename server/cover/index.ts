@@ -8,6 +8,9 @@ import { processCoverSyncBatch } from "./sync";
 import { parseJourneyLists } from "../../shared/cover-journey";
 import { CoverVault, VaultCrypto, MysqlVault } from "./vault";
 import { registerCoverRoutes, type AccessMail } from "./routes";
+import { MysqlIsbnPool } from "./isbn-pool";
+import { ProductionPackages } from "./production-service";
+import { checkProductionCover } from "./production-package";
 export async function configureCover(app: Express) {
   const base = "https://www.thunderkustannus.fi";
   if (process.env.COVER_ENABLED !== "true") {
@@ -128,6 +131,7 @@ export async function configureCover(app: Express) {
     // Deliberately off by default: intake is separate from payment and email dispatch.
     let submissions: CoverSubmissions | null = null;
     let checkout: CoverCheckoutService | null = null;
+    let packages: ProductionPackages | null = null;
     if (
       process.env.COVER_SUBMISSIONS_ENABLED === "true" &&
       process.env.BREVO_API_KEY
@@ -138,12 +142,34 @@ export async function configureCover(app: Express) {
       try {
         await intakeRepo.init();
         await intakeRepo.prune(Date.now());
+        const isbnPool = new MysqlIsbnPool(process.env.DATABASE_URL!);
+        await isbnPool.init();
         submissions = new CoverSubmissions(
           vault,
           intakeRepo,
-          new VaultCrypto(Buffer.from(key, "hex"))
+          new VaultCrypto(Buffer.from(key, "hex")),
+          Date.now,
+          async (project, interior) => {
+            if (!(await isbnPool.available()))
+              throw Error(
+                "ISBN-tunnukset ovat loppuneet. Ota yhteyttä Thunderille ennen tilausta."
+              );
+            const cover = await checkProductionCover(project, profile);
+            const estimated =
+              Math.ceil((cover.length + 100_000) / 3) * 4 +
+              Math.ceil(interior.length / 3) * 4;
+            if (estimated > 17_500_000)
+              throw Error(
+                "Kannen painotarkistus: PDF-liitteet ovat liian suuria sähköpostitoimitukseen. Pienennä alkuperäisen kuvan tai sisus-PDF:n tiedostokokoa laadusta tinkimättä tai pyydä tarjous."
+              );
+          }
         );
         const retention = setInterval(() => {
+          void packages
+            ?.prune()
+            .catch(() =>
+              console.error("[Cover] Production retention cleanup pending")
+            );
           void intakeRepo
             .prune(Date.now())
             .catch(() =>
@@ -203,6 +229,28 @@ export async function configureCover(app: Express) {
               new VaultCrypto(Buffer.from(key, "hex"))
             );
             await paymentStore.init();
+            packages = new ProductionPackages(
+              process.env.DATABASE_URL!,
+              paymentStore,
+              intakeRepo,
+              new VaultCrypto(Buffer.from(key, "hex")),
+              isbnPool,
+              profile
+            );
+            await packages.init();
+            app.locals.coverProductionAttachment = async (
+              requestId: string,
+              sessionId: string
+            ) => {
+              const pack = await packages!.get(requestId, sessionId);
+              return {
+                attachments: [
+                  { name: "kansi-5mm-CMYK.pdf", content: pack.cover },
+                  { name: "sisus.pdf", content: pack.interior! },
+                ],
+                details: pack.details!,
+              };
+            };
             checkout = new CoverCheckoutService(
               vault,
               submissions,
@@ -234,6 +282,10 @@ export async function configureCover(app: Express) {
       prepress,
       submissions,
       checkout,
+      productionPackage: async id => {
+        if (!packages) throw Error("Production unavailable");
+        return packages.get(id);
+      },
     });
   } catch {
     console.error("[Cover] Private storage setup unavailable");

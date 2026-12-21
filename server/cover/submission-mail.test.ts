@@ -84,10 +84,18 @@ describe("owner manuscript notification", () => {
       true
     );
   });
-  it("delivers the original, padded PDF and immutable cover preview only to Thunder", async () => {
+  it("does not mail ready PDF production files before payment", async () => {
     const f = fixture();
-    const image=await sharp({create:{width:1000,height:1500,channels:3,background:'#287b93'}}).jpeg().toBuffer();
-    f.value.project.image={data:'data:image/jpeg;base64,'+image.toString('base64'),width:1000,height:1500};
+    const image = await sharp({
+      create: { width: 1000, height: 1500, channels: 3, background: "#287b93" },
+    })
+      .jpeg()
+      .toBuffer();
+    f.value.project.image = {
+      data: "data:image/jpeg;base64," + image.toString("base64"),
+      width: 1000,
+      height: 1500,
+    };
     f.value.directOrder = true;
     f.value.pdfPages = { sourcePages: 150, billedPages: 160, blankPages: 10 };
     f.value.pressManuscript = Buffer.from("synthetic padded copy").toString(
@@ -102,17 +110,7 @@ describe("owner manuscript notification", () => {
       body = JSON.parse(String(init?.body));
       return new Response("{}", { status: 201 });
     }) as typeof fetch);
-    expect(body.to).toEqual([{ email: "info@thunderkustannus.fi" }]);
-    expect(body.attachment.map((a: any) => a.name)).toEqual([
-      "sisus.pdf",
-      "kansi-esikatselu.pdf",
-      "sisus-tyhjat-loppusivut.pdf",
-    ]);
-    const cover = await PDFDocument.load(
-      Buffer.from(body.attachment[1].content, "base64")
-    );
-    expect(cover.getPageCount()).toBe(1);
-    expect(body.textContent).toContain("10 tyhjää loppusivua");
+    expect(body).toBeUndefined();
   });
   it("sends only to the fixed owner, with authenticated reply-to and original attachment", async () => {
     const f = fixture();

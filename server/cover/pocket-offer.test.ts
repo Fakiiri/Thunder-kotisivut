@@ -33,10 +33,15 @@ describe("pocket year-end offer", () => {
             offer.printCents + offer.layoutCents + offer.deliveryCents!
           ).toBe(offer.totalCents);
           expect(offer.deliveryCents).toBe(4500);
-          expect(offer.layoutCents).toBe(interior === "layout" ? 19530 : 0);
-          expect(
-            printQuote({ ...p, format: "128x210" }, 5000, POCKET_OFFER_START)
-          ).toEqual(normal);
+          expect(offer.layoutCents).toBe(interior === "layout" ? 13050 : 0);
+          const other = printQuote(
+            { ...p, format: "128x210" },
+            5000,
+            POCKET_OFFER_START
+          )!;
+          expect(other.printCents).toBe(normal.printCents);
+          expect(other.deliveryCents).toBe(normal.deliveryCents);
+          expect(other.layoutCents).toBe(interior === "layout" ? 21700 : 0);
         }
     }
   });

@@ -50,11 +50,24 @@ describe("125 x 190 pocket format", () => {
           };
           const next = { ...original, format: "125x190" };
           expect(productionSchema.parse(next)).toEqual(next);
-          expect(
-            printQuote(next, 5000, Date.parse("2027-01-01T00:00:00+02:00"))
-          ).toEqual(
-            printQuote(original, 5000, Date.parse("2027-01-01T00:00:00+02:00"))
+          const nextQuote = printQuote(
+            next,
+            5000,
+            Date.parse("2027-01-01T00:00:00+02:00")
           );
+          const originalQuote = printQuote(
+            original,
+            5000,
+            Date.parse("2027-01-01T00:00:00+02:00")
+          );
+          expect(nextQuote).toEqual({
+            ...originalQuote,
+            layoutCents: interior === "layout" ? 14500 : 0,
+            subtotalCents:
+              originalQuote.subtotalCents - (interior === "layout" ? 7200 : 0),
+            totalCents:
+              originalQuote.totalCents - (interior === "layout" ? 7200 : 0),
+          });
           expect(coverGeometry(next)).toMatchObject({
             widthMm: 125,
             heightMm: 190,

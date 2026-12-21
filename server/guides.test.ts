@@ -54,6 +54,18 @@ describe("Finnish publication scheduling, without rebuilds", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
+  it("serves the Word layout guide with matching trim sizes and the ordering link", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-18T12:00:00+02:00"));
+    const response = await fetch(`${base}/oppaat/kirjan-taitto-wordissa`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("Kirjan sisäsivujen taitto Wordissa helposti");
+    expect(html).toContain("135 × 215 mm");
+    expect(html).toContain("145 €");
+    expect(html).toContain('href="/kansisuunnittelija"');
+    expect(await (await fetch(`${base}/sitemap.xml`)).text()).toContain("/oppaat/kirjan-taitto-wordissa</loc>");
+  });
   afterAll(async () => {
     await new Promise<void>((resolve, reject) =>
       server.close(error => (error ? reject(error) : resolve()))
@@ -115,7 +127,7 @@ describe("Finnish publication scheduling, without rebuilds", () => {
       expect(serialized).not.toContain(`/oppaat/${guide.slug})`);
     }
     expect(getPublicGuides(new Date("2026-12-29T00:00:00+02:00"))).toHaveLength(
-      17
+      18
     );
   });
   it("permanently redirects the estimate alias and retains calculator parameters", async () => {

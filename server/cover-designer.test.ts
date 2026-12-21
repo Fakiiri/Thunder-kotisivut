@@ -223,14 +223,14 @@ describe("one print production source", () => {
       expect(g.bleedMm).toBe(5);
     }
   });
-  it("adds shipping once and the 217 euro layout only when selected", () => {
+  it("adds shipping once and the format-specific layout only when selected", () => {
     const p = { ...DEFAULT_PRODUCTION };
     const q = printQuote(p)!;
     expect(q.printCents).toBe(64900);
     expect(q.totalCents).toBe(69900);
     const layout = printQuote({ ...p, interior: "layout" })!;
-    expect(layout.layoutCents).toBe(21700);
-    expect(layout.totalCents).toBe(q.totalCents! + 21700);
+    expect(layout.layoutCents).toBe(14500);
+    expect(layout.totalCents).toBe(q.totalCents! + 14500);
     for (const entry of SOFTCOVER_PRICING)
       for (const quantity of QUANTITIES) {
         const quote = printQuote(

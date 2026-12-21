@@ -452,7 +452,7 @@ export default function Kansisuunnittelija() {
         safeFilename(p.title) + "-kansiluonnos-RGB-5mm.pdf"
       );
       setNotice(
-        "RGB-kansiluonnos ladattiin oikeissa millimetrimitoissa ja 5 mm:n leikkuuvaroilla. Se tarvitsee vielä tuotantotaiton ennen painoa."
+        "Kannen esikatselu ladattiin 5 mm:n leikkuuvaroilla. PDF-sisuksen maksettuun tilaukseen muodostetaan lopullinen CMYK-painokansi ISBN-viivakoodilla."
       );
     } catch (e) {
       setError(
@@ -1114,8 +1114,10 @@ export default function Kansisuunnittelija() {
             )}
             <p className="cover-help">
               Tarkistukset auttavat luonnostelussa. Ne eivät korvaa painotalon
-              aineistotarkistusta. RGB-luonnos vaatii aina tuotantotaiton ennen
-              painoa.
+              aineistotarkistusta. PDF-sisuksen tilauksessa lopullinen
+              CMYK-kansi muodostetaan automaattisesti ISBN-viivakoodilla ja 5
+              mm:n leikkuuvaroilla. Word-aineiston taitto tehdään erillisenä
+              palveluna.
             </p>
           </div>
         </div>
@@ -1222,7 +1224,7 @@ export default function Kansisuunnittelija() {
           onClick={() => void exportPdf()}
           disabled={busy}
         >
-          Lataa RGB-kansiluonnos PDF:nä (5 mm)
+          Lataa kannen esikatselu PDF:nä
         </button>
         <a
           href="#kannen-tilaus"
@@ -1234,9 +1236,9 @@ export default function Kansisuunnittelija() {
         <p className="cover-dialog-warning">
           PDF sisältää takakannen, selän, etukannen ja 5 mm:n leikkuuvarat yllä
           ilmoitetuissa millimetrimitoissa. Tämä on RGB-kuvaksi rasteroitu
-          luonnos, ei painovalmis PDF. Ennen painoa tarvitaan
-          CMYK-tuotantotaitto, tekstien terävyyden ja kuvien tarkkuuden
-          tarkistus. ISBN lisätään tuotannossa. Jos sisus taitetaan vielä,
+          esikatselu. PDF-sisuksen tilauksessa painokansi muodostetaan
+          automaattisesti CMYK-väreillä, upotetuilla fonteilla ja
+          ISBN-viivakoodilla maksun jälkeen. Jos sisus taitetaan vielä,
           sivumäärä ja selkä vahvistetaan taiton jälkeen. Säilytä alkuperäiset
           kuvat.
         </p>

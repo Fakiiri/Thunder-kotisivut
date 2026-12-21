@@ -2,6 +2,7 @@ import {
   allowsSpineText,
   SPINE_TEXT_INSET_MM,
 } from "@shared/cover-requirements";
+import { isbnBox } from "@shared/isbn";
 import {
   COVER_WIDTH as W,
   COVER_HEIGHT,
@@ -323,11 +324,12 @@ export function renderCover(
       inkRight = Math.max(left + usedWidth, ...glyphs.map(m => m.right)),
       inkTop = Math.min(y, ...glyphs.map(m => m.top)),
       inkBottom = Math.max(y + height, ...glyphs.map(m => m.bottom));
+    const reserved = isbnBox(g.widthMm, g.heightMm);
     const barcode = {
-      x: W * 0.59,
-      y: H * 0.85,
-      width: W * 0.32,
-      height: H * 0.09,
+      x: reserved.x * g.unit,
+      y: reserved.y * g.unit,
+      width: reserved.width * g.unit,
+      height: reserved.height * g.unit,
     };
     boxes.push({
       key,
@@ -419,13 +421,19 @@ export function renderCover(
     c.fillRect(W * 0.14, H * 0.112, 54, 3);
     text("back", offset);
     if (options.guides) {
+      const box = isbnBox(g.widthMm, g.heightMm),
+        u = g.unit;
       c.fillStyle = "rgba(255,255,255,.9)";
-      c.fillRect(W * 0.59, H * 0.85, W * 0.32, H * 0.09);
+      c.fillRect(box.x * u, box.y * u, box.width * u, box.height * u);
       c.fillStyle = "#393939";
       c.font = "12px Arial";
       c.textAlign = "center";
-      c.fillText("ISBN / viivakoodi", W * 0.75, H * 0.885);
-      c.fillText("lisätään tuotannossa", W * 0.75, H * 0.91);
+      c.fillText("ISBN / viivakoodi", (box.x + 20) * u, (box.y + 11) * u);
+      c.fillText(
+        "lisätään automaattisesti",
+        (box.x + 20) * u,
+        (box.y + 17) * u
+      );
     }
     c.restore();
   }
