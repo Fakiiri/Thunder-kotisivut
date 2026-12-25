@@ -5,6 +5,7 @@ import {
   recordTallenneEvent,
   sendTallenneLink,
   stageFor,
+  subscribeTallenne,
   syncTallenneToBrevo,
   tallenneEventSchema,
   tallenneSchema,
@@ -106,5 +107,45 @@ describe("sendTallenneLink", () => {
   it("throws on Brevo error so the route can log it", async () => {
     const f = vi.fn(async () => new Response(null, { status: 400 }));
     await expect(sendTallenneLink({ email: "a@b.fi", name: "A" }, "k", f as unknown as typeof fetch)).rejects.toThrow();
+  });
+});
+
+describe("subscribeTallenne: varareitti", () => {
+  const input = tallenneSchema.parse(ok);
+  const config = { apiKey: "k", listId: 28 };
+
+  it("sends the signup to Formspree when Brevo rejects it, and skips the Brevo link email", async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(subscribeTallenne(input, config, f as unknown as typeof fetch)).resolves.toBe("formspree");
+    expect(f).toHaveBeenCalledTimes(2);
+    const [url, init] = f.mock.calls[1] as unknown as [string, RequestInit];
+    expect(url).toBe("https://formspree.io/f/mdayqggn");
+    expect((init.headers as Record<string, string>).Accept).toBe("application/json");
+    expect(JSON.parse(String(init.body))).toEqual({
+      _subject: "Tallenne-tilaus (Brevo ei vastannut)",
+      name: "Testi",
+      email: "testi@example.com",
+      consent: "kyllä",
+      source: "meta",
+    });
+    err.mockRestore();
+  });
+
+  it("never throws: logs the whole signup when Formspree also fails", async () => {
+    const f = vi.fn(async () => new Response(null, { status: 500 }));
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(subscribeTallenne(input, config, f as unknown as typeof fetch)).resolves.toBe("log");
+    expect(err.mock.calls.flat().join(" ")).toContain("testi@example.com");
+    err.mockRestore();
+  });
+
+  it("uses Brevo and sends the link when Brevo works", async () => {
+    const f = vi.fn(async () => new Response(null, { status: 201 }));
+    await expect(subscribeTallenne(input, config, f as unknown as typeof fetch)).resolves.toBe("brevo");
+    expect((f.mock.calls[1] as unknown as [string])[0]).toBe("https://api.brevo.com/v3/smtp/email");
   });
 });

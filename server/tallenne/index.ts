@@ -84,6 +84,63 @@ export async function sendTallenneLink(
   if (!res.ok) throw new Error(`Brevo smtp ${res.status}`);
 }
 
+// Varareitti: jos Brevo ei vastaa (esim. IP-esto Railwayn IP:n vaihtuessa), tilaus menee
+// sivuston Formspree-lomakkeeseen, jotta liidi ei katoa. Video aukeaa joka tapauksessa.
+export const TALLENNE_FALLBACK_URL = "https://formspree.io/f/mdayqggn";
+export async function sendTallenneFallback(
+  input: TallenneInput,
+  fetchImpl: typeof fetch = fetch
+): Promise<void> {
+  const res = await fetchImpl(TALLENNE_FALLBACK_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      // Formspreen domainirajaus hyväksyy vain sivuston oman osoitteen.
+      Origin: "https://www.thunderkustannus.fi",
+      Referer: "https://www.thunderkustannus.fi/tallenne",
+    },
+    body: JSON.stringify({
+      _subject: "Tallenne-tilaus (Brevo ei vastannut)",
+      name: input.name,
+      email: input.email,
+      consent: input.consent ? "kyllä" : "ei",
+      source: input.source,
+    }),
+  });
+  if (!res.ok) throw new Error(`Formspree ${res.status}`);
+}
+
+// Tilaus ei koskaan kaadu käyttäjälle: Brevo -> linkkiviesti, tai Brevon virheessä Formspree,
+// ja jos sekin epäonnistuu, koko tieto lokiin käsin lisättäväksi.
+export async function subscribeTallenne(
+  input: TallenneInput,
+  config: BrevoConfig,
+  fetchImpl: typeof fetch = fetch
+): Promise<"brevo" | "formspree" | "log"> {
+  try {
+    await syncTallenneToBrevo(input, config, fetchImpl);
+  } catch (error) {
+    console.error("[Tallenne] Brevo sync failed, using Formspree", error instanceof Error ? error.message : "");
+    try {
+      await sendTallenneFallback(input, fetchImpl);
+      return "formspree";
+    } catch (fallbackError) {
+      console.error(
+        "[Tallenne] Formspree fallback failed, signup lost unless added by hand:",
+        fallbackError instanceof Error ? fallbackError.message : "",
+        JSON.stringify({ name: input.name, email: input.email, consent: input.consent, source: input.source })
+      );
+      return "log";
+    }
+  }
+  // Linkin lähetys ei saa estää videon avautumista: virhe vain lokiin.
+  await sendTallenneLink(input, config.apiKey, fetchImpl).catch(error =>
+    console.error("[Tallenne] link email failed", error instanceof Error ? error.message : "")
+  );
+  return "brevo";
+}
+
 // Käyttäytymisen tallennus: vaihe etenee vain eteenpäin (tilattu -> avannut -> aloittanut -> 25 -> 50 -> 90 -> paketti -> kassa).
 const STAGE_ORDER = ["tilattu", "avannut", "aloittanut", "katsonut_25", "katsonut_50", "katsonut_90", "paketti", "kassa", "puhelu"];
 export function stageFor(event: TallenneEvent["event"]): string {
@@ -157,20 +214,11 @@ export function registerTallenneRoutes(app: Express, env = process.env) {
       res.status(503).json({ error: "Esitys avautuu pian. Kokeile hetken päästä uudelleen." });
       return;
     }
-    try {
-      await syncTallenneToBrevo(parsed.data, {
-        apiKey: env.BREVO_API_KEY,
-        listId: readTallenneList(env.TALLENNE_BREVO_LIST),
-      });
-      // Linkin lähetys ei saa estää videon avautumista: virhe vain lokiin.
-      await sendTallenneLink(parsed.data, env.BREVO_API_KEY).catch(error =>
-        console.error("[Tallenne] link email failed", error instanceof Error ? error.message : "")
-      );
-      res.sendStatus(204);
-    } catch (error) {
-      console.error("[Tallenne] Brevo sync failed", error instanceof Error ? error.message : "");
-      res.status(502).json({ error: "Tilaus epäonnistui. Yritä uudelleen." });
-    }
+    await subscribeTallenne(parsed.data, {
+      apiKey: env.BREVO_API_KEY,
+      listId: readTallenneList(env.TALLENNE_BREVO_LIST),
+    });
+    res.sendStatus(204); // video aukeaa aina
   });
 
   app.post("/api/tallenne/tapahtuma", express.json({ limit: "2kb" }), async (req, res) => {
