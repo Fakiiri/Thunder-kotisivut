@@ -47,6 +47,9 @@ export class CoverCheckoutService {
       state: "awaiting-payment",
       sourceDigest: source.digest,
       title: source.project.title,
+      publication: !!source.project.production.publication,
+      publicationCents: source.project.production.publication ? 7900 : 0,
+      ownCopies: source.project.production.ownCopies || 0,
       deliveryAddress:
         source.customer.address +
         ", " +
@@ -71,6 +74,9 @@ export class CoverCheckoutService {
       state: record.state === "quoted" ? "awaiting-payment" : record.state,
       sourceDigest: q.sourceDigest,
       title: q.title,
+      publication: !!q.publication,
+      publicationCents: q.publicationCents || 0,
+      ownCopies: q.ownCopies || 0,
       deliveryAddress:
         record.customer.address +
         ", " +

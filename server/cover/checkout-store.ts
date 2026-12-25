@@ -100,6 +100,7 @@ export class MysqlCoverCheckoutStore implements CoverCheckoutStore {
           sessionId: record.session.id,
           eventId: record.paidEvent.eventId,
           packageId: "painatus",
+          ...(record.quote.publication ? { publication: true } : {}),
           email: record.quote.email,
           name: record.customer.name,
           amountTotal: record.quote.totalCents,

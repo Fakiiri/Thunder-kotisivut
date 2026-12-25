@@ -131,6 +131,7 @@ export async function configureCover(app: Express) {
     // Deliberately off by default: intake is separate from payment and email dispatch.
     let submissions: CoverSubmissions | null = null;
     let checkout: CoverCheckoutService | null = null;
+    let publicationEnabled = false;
     let packages: ProductionPackages | null = null;
     if (
       process.env.COVER_SUBMISSIONS_ENABLED === "true" &&
@@ -218,12 +219,16 @@ export async function configureCover(app: Express) {
               process.env.PAYMENTS_ENABLED !== "true"
             )
               throw Error("Checkout mode unavailable");
+            const taxRates = JSON.parse(
+              process.env.COVER_STRIPE_TAX_RATES || "{}"
+            );
             const provider = new ThunderCheckoutClient({
               secret: process.env.COVER_STRIPE_SECRET_KEY || "",
               mode: mode as "live" | "test",
-              taxRates: JSON.parse(process.env.COVER_STRIPE_TAX_RATES || "{}"),
+              taxRates,
             });
             await provider.initialize();
+            publicationEnabled = !!taxRates.publication;
             paymentStore = new MysqlCoverCheckoutStore(
               process.env.DATABASE_URL!,
               new VaultCrypto(Buffer.from(key, "hex"))
@@ -277,6 +282,7 @@ export async function configureCover(app: Express) {
     registerCoverRoutes(app, {
       base,
       directOrderEnabled: process.env.COVER_DIRECT_ORDER_ENABLED === "true",
+      publicationEnabled,
       vault,
       sendAccess,
       prepress,

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import {
   inspectManuscript,
   orderCustomerSchema,
@@ -52,6 +52,9 @@ export default function DirectCoverOrder({
     [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false),
     [website, setWebsite] = useState("");
+  useEffect(() => {
+    setAccepted(false);
+  }, [p.publication]);
   const input = useRef<HTMLInputElement>(null),
     attempt = useRef({ signature: "", id: "" }),
     working = useRef(false);
@@ -89,6 +92,14 @@ export default function DirectCoverOrder({
           ? { pages: info.billedPages, interior: "ready" }
           : { interior: "layout" }
       );
+      if (
+        latestProduction.current.publication &&
+        latestProduction.current.ownCopies &&
+        !production.ownCopies
+      )
+        throw Error(
+          "Tämän PDF:n sivumäärälle ei ole vielä vahvistettua 1–10 kirjan hintaa. Valitse julkaisu ilman omia kirjoja tai pyydä erillinen painatustarjous."
+        );
       setFile(next);
       setKind(type);
       setPdf(info);
@@ -236,6 +247,15 @@ export default function DirectCoverOrder({
             }
           }}
         >
+          {p.publication && (
+            <p>
+              Tilaat julkaisupalvelun 79 eurolla. Omat kappaleet, toimitus ja
+              mahdollinen sisäsivujen taitto on eritelty yhteenvedossa. Hyväksyt
+              julkaisun ja jakelun toimitusehtojemme mukaisesti. Hinta ei
+              sisällä oikolukua, kustannustoimitusta tai henkilökohtaista
+              kansisuunnittelua.
+            </p>
+          )}
           <fieldset disabled={busy} className="cover-order-fields">
             <label className="cover-order-file">
               Käsikirjoitus: PDF tai Word (.docx)
@@ -404,15 +424,22 @@ export default function DirectCoverOrder({
                 </a>
               </span>
             </label>
-            <button type="submit" className="cover-primary" disabled={busy}>
+            <button
+              type="submit"
+              className="cover-primary"
+              disabled={busy || !enabled}
+            >
               {busy
                 ? "Tallennetaan aineistoa ja avataan maksua…"
                 : "Jatka maksamaan →"}
             </button>
             {!enabled && (
               <p>
-                Paikallinen esikatselu: oikea maksu ja aineiston lähetys ovat
-                pois päältä.
+                {import.meta.env.DEV
+                  ? "Paikallinen esikatselu: oikea maksu ja aineiston lähetys ovat pois päältä."
+                  : p.publication
+                    ? "Julkaisupalvelun maksaminen ei ole vielä käytössä. Voit suunnitella kannen valmiiksi."
+                    : "Tilaaminen ei ole juuri nyt käytössä. Kokeile myöhemmin uudelleen."}
               </p>
             )}
           </fieldset>
@@ -431,12 +458,20 @@ export default function DirectCoverOrder({
         <aside className="cover-order-total">
           <h3>Kirjapakettisi</h3>
           <p>
-            {p.quantity} pehmeäkantista kirjaa · {p.format.replace("x", " × ")}{" "}
-            mm · {p.pages} sivua
+            {p.publication
+              ? `Julkaisu + ${p.ownCopies || 0} omaa kirjaa`
+              : `${p.quantity} pehmeäkantista kirjaa`}{" "}
+            · {p.format.replace("x", " × ")} mm · {p.pages} sivua
           </p>
           <dl>
+            {p.publication && (
+              <div>
+                <dt>Julkaisu, ISBN ja jakeluun ilmoittaminen</dt>
+                <dd>{formatMoney(quote.publicationCents!)}</dd>
+              </div>
+            )}
             <div>
-              <dt>Painatus</dt>
+              <dt>Omien kirjojen painatus</dt>
               <dd>{formatMoney(quote.printCents)}</dd>
             </div>
             <div>
@@ -462,8 +497,9 @@ export default function DirectCoverOrder({
               : "Word-aineiston sivumäärä tarkentuu taitossa."}
           </p>
           <p>
-            Voit valita maksutavan maksusivulla. Kirjakauppajakelu ei sisälly
-            painatuspakettiin.
+            {p.publication
+              ? "Julkaisuun sisältyvät ISBN ja kirjan tuotetietojen ilmoittaminen kirjakauppajakeluamme varten. Kaupat päättävät valikoimastaan. Painatus ja toimitus veloitetaan vain valituilta omilta kappaleilta. Kirjailijan oikeudet säilyvät; tekijänpalkkio on 90 % sopimusehtojen mukaisesta laskentapohjasta."
+              : "Voit valita maksutavan maksusivulla. Kirjakauppajakelu ei sisälly painatuspakettiin."}
           </p>
         </aside>
       </div>

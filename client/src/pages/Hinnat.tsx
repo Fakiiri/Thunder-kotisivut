@@ -83,6 +83,27 @@ export default function Hinnat() {
             </p>
           </div>
 
+          <section className="rounded-2xl border-2 border-orange-500 p-8 mb-12 max-w-6xl mx-auto">
+            <h2 className="text-3xl font-bold mb-4">
+              {lang === "en"
+                ? "Publish your own book – €79"
+                : "Oman kirjan julkaisu – 79 €"}
+            </h2>
+            <p className="mb-5">
+              {lang === "en"
+                ? "Supply a print-ready PDF and make the cover yourself. ISBN and bookstore distribution are included. Author copies, delivery and layout are priced separately."
+                : "Toimita painovalmis PDF ja tee kansi itse. ISBN ja kirjakauppajakelu sisältyvät hintaan. Omat kirjat, toimitus ja mahdollinen taitto veloitetaan erikseen."}
+            </p>
+            <Link
+              href="/julkaise-oma-kirja"
+              className="inline-block rounded-lg bg-orange-600 text-white px-6 py-3 font-bold"
+            >
+              {lang === "en"
+                ? "See prices and start"
+                : "Katso hinnat ja aloita"}{" "}
+              →
+            </Link>
+          </section>
           {/* Packages */}
           <div className="grid grid-cols-1 md:grid-cols-3 items-start gap-8 max-w-6xl mx-auto mb-20">
             {PACKAGES.map((pkg) => (

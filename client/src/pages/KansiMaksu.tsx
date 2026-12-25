@@ -16,6 +16,9 @@ type PaymentView = {
   deliveryAddress: string;
   totalCents: number;
   printCents: number;
+  publication?: boolean;
+  publicationCents?: number;
+  ownCopies?: number;
   layoutCents: number;
   deliveryCents: number;
   pages: number;
@@ -192,14 +195,22 @@ export default function KansiMaksu() {
           <section className="rounded-2xl border p-6 sm:p-8 space-y-5">
             <h2 className="text-2xl font-semibold">{data.title}</h2>
             <p>
-              {data.quantity} pehmeäkantista kirjaa ·{" "}
-              {data.format.replace("x", " × ")} mm · ilmoitettu sivumäärä{" "}
+              {data.publication
+                ? `Julkaisu + ${data.ownCopies || 0} omaa kirjaa`
+                : `${data.quantity} pehmeäkantista kirjaa`}{" "}
+              · {data.format.replace("x", " × ")} mm · ilmoitettu sivumäärä{" "}
               {data.pages}
             </p>
             <p>
               <strong>Toimitusosoite:</strong> {data.deliveryAddress}
             </p>
             <dl className="space-y-3">
+              {data.publication && (
+                <div className="flex justify-between gap-4">
+                  <dt>Julkaisu, ISBN ja jakeluun ilmoittaminen</dt>
+                  <dd>{formatMoney(data.publicationCents!)}</dd>
+                </div>
+              )}
               <div className="flex justify-between gap-4">
                 <dt>Painatus</dt>
                 <dd>{formatMoney(data.printCents)}</dd>

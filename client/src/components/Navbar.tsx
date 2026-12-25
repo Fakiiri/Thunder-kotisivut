@@ -33,6 +33,7 @@ export default function Navbar() {
         { href: "/hinnat", label: en ? "Pricing and packages" : "Hinnat ja paketit" },
         { href: "/#aaninayte", label: en ? "Free audio sample" : "Ilmainen ääninäyte", external: true },
         { href: "/asiantuntijakirja", label: en ? "Books for experts" : "Asiantuntijakirja" },
+        { href: "/julkaise-oma-kirja", label: en ? "Publish from €79" : "Oman kirjan julkaisu 79 €" },
         { href: "/kansisuunnittelija", label: en ? "Cover designer" : "Kansisuunnittelija" },
       ],
     },

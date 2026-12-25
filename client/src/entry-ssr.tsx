@@ -1,3 +1,4 @@
+import JulkaiseOmaKirja from "./pages/JulkaiseOmaKirja";
 import { GuidesProvider } from "./contexts/GuidesContext";
 import type { Guide } from "../../shared/guides";
 import { renderToString } from "react-dom/server";
@@ -24,6 +25,7 @@ import { GUIDES } from "./lib/data";
 const paths = new Set([
   "/",
   "/hinnat",
+  "/julkaise-oma-kirja",
   "/meista",
   "/kirjat",
   "/oppaat",
@@ -60,6 +62,10 @@ export function renderPage(
               <Switch>
                 <Route path="/" component={Home} />
                 <Route path="/hinnat" component={Hinnat} />
+                <Route
+                  path="/julkaise-oma-kirja"
+                  component={JulkaiseOmaKirja}
+                />
                 <Route path="/julkaisutesti" component={Julkaisutesti} />
                 <Route
                   path="/kansisuunnittelija"

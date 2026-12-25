@@ -17,18 +17,21 @@ export function escapeHtml(text: string) {
 export type ResponseWindow = "24h" | "business-day";
 export function customerMessage(order: PaidOrder, window: ResponseWindow) {
   const pkg = ORDER_PACKAGES[order.packageId];
+  const packageName = order.publication ? "Oman kirjan julkaisu" : pkg.name;
   const promise =
     window === "24h" ? "24 tunnin kuluessa" : "yhden arkipäivän kuluessa";
   const text = [
     "Hei!",
     "",
-    `Kiitos ostostasi! Olemme vastaanottaneet maksusi: ${pkg.name}.`,
+    `Kiitos ostostasi! Olemme vastaanottaneet maksusi: ${packageName}.`,
     "",
     order.packageId === "painatus"
       ? `Otamme sinuun yhteyttä ${promise} ja käymme läpi painatuksen seuraavat vaiheet.`
       : `Otamme sinuun yhteyttä ${promise} ja annamme ohjeet aineiston toimittamista varten.`,
     "",
-    pkg.preparation,
+    order.publication
+      ? "Julkaisumaksu sisältää ISBN-tunnuksen ja kirjan tuotetietojen ilmoittamisen jakeluun. Omien kirjojen painatus ja toimitus sisältyvät vain, jos ne on eritelty maksusi yhteydessä. Taitto on erillinen lisäpalvelu. Tarkistamme aineiston ja sovimme julkaisun tiedot ennen teoksen ilmoittamista jakeluun."
+      : pkg.preparation,
     ...(order.coverRequestId
       ? ["", order.coverPriceLocked ? PDF_PRICE_NOTICE : PAGE_PRICE_NOTICE]
       : []),
@@ -51,7 +54,7 @@ export function customerMessage(order: PaidOrder, window: ResponseWindow) {
     "040 351 9546",
   ].join("\n");
   return {
-    subject: `Kiitos tilauksestasi – ${pkg.name}`,
+    subject: `Kiitos tilauksestasi – ${packageName}`,
     textContent: text,
     htmlContent: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#171715"><h1 style="font-size:25px">Thunder<span style="color:#ff620a">Kustannus</span></h1>${text
       .split("\n\n")
@@ -65,16 +68,18 @@ export function customerMessage(order: PaidOrder, window: ResponseWindow) {
 
 export function ownerMessage(order: PaidOrder, window: ResponseWindow) {
   const pkg = ORDER_PACKAGES[order.packageId];
+  const packageName = order.publication ? "Oman kirjan julkaisu" : pkg.name;
   const total = new Intl.NumberFormat("fi-FI", {
     style: "currency",
     currency: "EUR",
   }).format(order.amountTotal / 100);
   return {
-    subject: `Uusi maksettu tilaus: ${pkg.name}`,
+    subject: `Uusi maksettu tilaus: ${packageName}`,
     textContent: [
       "Uusi maksettu tilaus Thunder Kustannuksen sivustolta.",
+      ...(order.publication ? ["JULKAISUTILAUS: ilmoita ISBN ja tuotetiedot jakeluun. Painata vain tilaukselle erikseen maksetut omat kappaleet."] : []),
       "",
-      `Paketti: ${pkg.name}`,
+      `Paketti: ${packageName}`,
       `Asiakas: ${order.name || "Nimeä ei annettu"}`,
       `Sähköposti: ${order.email}`,
       `Maksettu summa: ${total}`,

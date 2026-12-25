@@ -2,7 +2,8 @@ import {
   FORMATS,
   papersFor,
   pagesFor,
-  quantitiesFor,
+  PRINT_RUN_CHOICES,
+  copyQuantitiesFor,
   normalizeProduction,
   coverGeometry,
   printQuote,
@@ -23,6 +24,7 @@ export default function CoverProduction({
 }) {
   const g = coverGeometry(p),
     q = printQuote(p)!;
+  const availableCopies = copyQuantitiesFor(p);
   const patch = (v: Partial<Production>) => onChange(normalizeProduction(p, v));
   return (
     <section
@@ -39,12 +41,35 @@ export default function CoverProduction({
         <strong>
           {formatMoney(q.totalCents!)}
           <small>
-            painatus, toimitus
+            {p.publication
+              ? "julkaisu, valitut kirjat ja toimitus"
+              : "painatus, toimitus"}
             {p.interior === "layout" ? " ja sisäsivujen taitto" : ""}, sis. alv
           </small>
         </strong>
       </div>
       <fieldset disabled={disabled} className="cover-production-inputs">
+        <label>
+          Palvelu
+          <select
+            aria-label="Palvelu"
+            value={p.publication ? "publication" : "print"}
+            onChange={e =>
+              patch({
+                publication: e.target.value === "publication",
+                ownCopies: 0,
+                ownCopyRequested: false,
+                ebookRequested: false,
+                quantity: e.target.value === "publication" ? 1 : 25,
+              })
+            }
+          >
+            <option value="print">Painatus omaan käyttöön</option>
+            <option value="publication">
+              Julkaisu kirjakauppoihin 79 € + mahdolliset omat kirjat
+            </option>
+          </select>
+        </label>
         <label>
           Kirjan koko
           <select
@@ -93,15 +118,33 @@ export default function CoverProduction({
           Painosmäärä
           <select
             aria-label="Painosmäärä"
-            value={p.quantity}
-            onChange={e => patch({ quantity: Number(e.target.value) })}
+            value={p.publication ? p.ownCopies || 0 : p.quantity}
+            onChange={e =>
+              patch(
+                p.publication
+                  ? { ownCopies: Number(e.target.value) }
+                  : { quantity: Number(e.target.value) }
+              )
+            }
           >
-            {quantitiesFor(p).map(x => (
-              <option key={x} value={x}>
-                {x} kpl
+            {p.publication && <option value="0">0</option>}
+            {!p.publication && !PRINT_RUN_CHOICES.includes(p.quantity) && (
+              <option value={p.quantity} hidden>
+                {p.quantity}
+              </option>
+            )}
+            {PRINT_RUN_CHOICES.map(x => (
+              <option key={x} value={x} disabled={!availableCopies.includes(x)}>
+                {x}
               </option>
             ))}
           </select>
+          {availableCopies.length < PRINT_RUN_CHOICES.length && (
+            <small>
+              Harmaana näkyville määrille ei ole hintaa tällä koolla, paperilla
+              ja sivumäärällä.
+            </small>
+          )}
         </label>
         <label className="cover-interior-choice">
           Sisäsivujen taitto
@@ -123,6 +166,20 @@ export default function CoverProduction({
             </option>
           </select>
         </label>
+        {p.publication && (
+          <>
+            <p>Valitse 0, jos haluat julkaisun ilman omaa painosta.</p>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!p.ebookRequested}
+                onChange={e => patch({ ebookRequested: e.target.checked })}
+              />{" "}
+              Haluan myös e-kirjan muunnoksen. Sovitaan toteutus aineiston
+              tarkistuksessa.
+            </label>
+          </>
+        )}
       </fieldset>
       <dl className="cover-dimensions">
         <div>
@@ -159,7 +216,9 @@ export default function CoverProduction({
         {p.interior === "layout"
           ? "Sisäsivujen taitto voi muuttaa sivumäärää, hintaa ja selän leveyttä. Lopullinen kansi vahvistetaan taiton valmistuttua."
           : "PDF:n sivut lasketaan tilausvaiheessa tiedostosta ja täydennetään hinnaston seuraavaan sivumäärään tyhjillä loppusivuilla."}{" "}
-        Tämä hinnasto koskee pehmeäkantisia kirjoja. Kotiintoimitus{" "}
+        {p.publication
+          ? "Julkaisumaksu 79 € sisältää ISBN:n ja tuotetietojen ilmoittamisen jakeluun. Omat kappaleet ja niiden toimitus veloitetaan vain erikseen valittuina. Valittujen kirjojen toimitus "
+          : "Tämä hinnasto koskee pehmeäkantisia kirjoja. Kotiintoimitus "}
         {formatMoney(q.deliveryCents!)}
         sisältyy yllä näkyvään kokonaishintaan. Yli 200 kirjan tilauksista pyydä
         tarjous.

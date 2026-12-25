@@ -101,13 +101,25 @@ export async function buildProductionPackage(
   });
   const c = saved.customer;
   const details = [
-    "THUNDER – PAINOTILAUS / PRINT ORDER",
+    p.publication
+      ? "THUNDER – JULKAISUTILAUS / PUBLICATION ORDER"
+      : "THUNDER – PAINOTILAUS / PRINT ORDER",
     "Maksu vahvistettu / Payment verified",
     "Tilaus / Order: " + saved.receipt.id,
     "Kirja / Title: " + saved.project.title,
     "Tekijä / Author: " + saved.project.author,
     "ISBN: " + isbn,
-    `Määrä / Quantity: ${p.quantity}`,
+    `Määrä / Quantity: ${p.publication ? p.ownCopies || 0 : p.quantity}`,
+    ...(p.publication
+      ? [
+          "Julkaisumaksu / Publication fee: 79 EUR",
+          "Ei automaattista varastoa tai painotilausta / No automatic stock or print order",
+          "ISBN ja tuotetiedot ilmoitetaan jakeluun käsin / Submit ISBN and metadata to distribution",
+          "Teoksen esittely / Description: " + saved.project.back,
+          "E-kirjan muunnos pyydetty / Ebook conversion requested: " +
+            !!p.ebookRequested,
+        ]
+      : []),
     `Koko / Trim: ${p.format} mm`,
     `Paperi / Paper: ${p.paper}`,
     `Sivut / Pages: ${p.pages} (${saved.pdfPages.blankPages} tyhjää loppusivua / blank end pages)`,

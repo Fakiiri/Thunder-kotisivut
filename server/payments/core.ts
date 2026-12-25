@@ -7,6 +7,7 @@ export type PaidOrder = {
   packageId: OrderPackageId;
   coverRequestId?: string;
   coverPriceLocked?: boolean;
+  publication?: boolean;
   email: string;
   name: string;
   amountTotal: number;

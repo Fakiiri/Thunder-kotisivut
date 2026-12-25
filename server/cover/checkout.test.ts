@@ -66,6 +66,7 @@ function provider(
     account?: string;
     inclusive?: boolean;
     percentage?: number;
+    publicationTax?: boolean;
     session?: Record<string, unknown>;
   } = {}
 ) {
@@ -87,7 +88,9 @@ function provider(
           active: true,
           inclusive: options.inclusive !== false,
           livemode: false,
-          percentage: options.percentage ?? 13.5,
+          percentage: String(url).endsWith("/txr_publication")
+            ? 25.5
+            : (options.percentage ?? 13.5),
         })
       );
     return new Response(
@@ -115,6 +118,7 @@ function provider(
         print: "txr_print",
         layout: "txr_layout",
         delivery: "txr_delivery",
+        ...(options.publicationTax ? { publication: "txr_publication" } : {}),
       },
     },
     request
@@ -147,6 +151,72 @@ function event(f: ReturnType<typeof fixture>) {
   };
 }
 describe("print checkout account and quote boundaries", () => {
+  it("requires the publication tax rate and charges exactly 79 euros plus selected copies", async () => {
+    const f = fixture();
+    f.source.project.production = {
+      ...f.source.project.production,
+      publication: true,
+      ownCopies: 1,
+      pages: 100,
+      quantity: 1,
+    };
+    f.source.quote = printQuote(f.source.project.production)!;
+    f.quote = approvePrintQuote(
+      f.source,
+      {
+        sourceDigest: f.source.digest,
+        finalPagesConfirmed: true,
+        amountConfirmed: true,
+      },
+      now
+    );
+    expect(f.quote.totalCents).toBe(13036);
+    const unavailable = provider(f.quote, f.attempt);
+    await unavailable.client.initialize();
+    await expect(
+      unavailable.client.create(f.quote, f.attempt, now)
+    ).rejects.toThrow("publication-tax-rate-required");
+    const valid = provider(f.quote, f.attempt, { publicationTax: true });
+    await valid.client.initialize();
+    await valid.client.create(f.quote, f.attempt, now);
+    const body = new URLSearchParams(
+      String(
+        valid.calls.find(c => c.url.endsWith("/checkout/sessions"))!.init!.body
+      )
+    );
+    expect(body.get("line_items[0][price_data][unit_amount]")).toBe("7900");
+    expect(body.get("line_items[0][tax_rates][0]")).toBe("txr_publication");
+    expect(body.get("line_items[1][price_data][unit_amount]")).toBe("1890");
+    expect(body.get("line_items[1][tax_rates][0]")).toBe("txr_print");
+    expect(body.get("line_items[2][price_data][unit_amount]")).toBe("3246");
+    f.source.project.production.interior = "layout";
+    f.source.quote = printQuote(f.source.project.production)!;
+    f.quote = approvePrintQuote(
+      f.source,
+      {
+        sourceDigest: f.source.digest,
+        finalPagesConfirmed: true,
+        amountConfirmed: true,
+      },
+      now
+    );
+    const withLayout = provider(f.quote, f.attempt, { publicationTax: true });
+    await withLayout.client.initialize();
+    await withLayout.client.create(f.quote, f.attempt, now);
+    const layoutBody = new URLSearchParams(
+      String(
+        withLayout.calls.find(c => c.url.endsWith("/checkout/sessions"))!.init!
+          .body
+      )
+    );
+    expect(f.quote.totalCents).toBe(27536);
+    expect(layoutBody.get("line_items[2][price_data][unit_amount]")).toBe(
+      "14500"
+    );
+    expect(layoutBody.get("line_items[2][tax_rates][0]")).toBe(
+      "txr_publication"
+    );
+  });
   it("requires explicit final approval and binds approval to an immutable source", () => {
     const f = fixture();
     expect(() =>
