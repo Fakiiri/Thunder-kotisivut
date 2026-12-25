@@ -8,8 +8,58 @@ import {
 } from "../../shared/print-production";
 import { createProject } from "../../client/src/lib/cover/model";
 import { renderPage } from "../../client/src/entry-ssr";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import CoverProduction from "../../client/src/components/cover/CoverProduction";
 
 describe("POD quotation and 79-euro publication", () => {
+  it("uses one numeric print-run selector and prices publication bulk copies from the existing table", () => {
+    const p = {
+      ...createProject().production,
+      publication: true,
+      quantity: 1,
+      pages: 100,
+      ownCopies: 3,
+    };
+    const html = renderToStaticMarkup(
+      createElement(CoverProduction, { production: p, onChange: () => {} })
+    );
+    const selector = html.match(
+      /<select aria-label="Painosmäärä"[^>]*>(.*?)<\/select>/
+    )![1];
+    const labels = [...selector.matchAll(/<option[^>]*>(.*?)<\/option>/g)].map(
+      m => m[1]
+    );
+    expect(labels).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "25",
+      "50",
+      "100",
+      "200",
+    ]);
+    expect(html).not.toContain('aria-label="Omat kirjakappaleet"');
+    expect(selector).not.toContain("Julkaisupalvelu");
+    expect(selector).toContain('value="3" selected=""');
+    const bulk = { ...p, pages: 128, ownCopies: 50 };
+    expect(productionSchema.safeParse(bulk).success).toBe(true);
+    const print = printQuote({
+      ...bulk,
+      publication: false,
+      ownCopies: undefined,
+      quantity: 50,
+    })!;
+    expect(printQuote(bulk)!.totalCents).toBe(print.totalCents! + 7900);
+  });
   it("anchors the quoted endpoints and interpolates monotone 2–9-copy prices including freight markup", () => {
     expect(podPrice(1)).toMatchObject({
       printCents: 1890,

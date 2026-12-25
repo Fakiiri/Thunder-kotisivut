@@ -2,7 +2,8 @@ import {
   FORMATS,
   papersFor,
   pagesFor,
-  quantitiesFor,
+  PRINT_RUN_CHOICES,
+  copyQuantitiesFor,
   normalizeProduction,
   coverGeometry,
   printQuote,
@@ -10,7 +11,6 @@ import {
   formatMm,
   type Production,
 } from "@shared/print-production";
-import { isPodSpec, POD_QUANTITIES } from "@shared/pod-pricing";
 export default function CoverProduction({
   production: p,
   onChange,
@@ -24,6 +24,7 @@ export default function CoverProduction({
 }) {
   const g = coverGeometry(p),
     q = printQuote(p)!;
+  const availableCopies = copyQuantitiesFor(p);
   const patch = (v: Partial<Production>) => onChange(normalizeProduction(p, v));
   return (
     <section
@@ -117,15 +118,33 @@ export default function CoverProduction({
           Painosmäärä
           <select
             aria-label="Painosmäärä"
-            value={p.quantity}
-            onChange={e => patch({ quantity: Number(e.target.value) })}
+            value={p.publication ? p.ownCopies || 0 : p.quantity}
+            onChange={e =>
+              patch(
+                p.publication
+                  ? { ownCopies: Number(e.target.value) }
+                  : { quantity: Number(e.target.value) }
+              )
+            }
           >
-            {quantitiesFor(p).map(x => (
-              <option key={x} value={x}>
-                {p.publication ? "Julkaisupalvelu, 1 teos" : `${x} kpl`}
+            {p.publication && <option value="0">0</option>}
+            {!p.publication && !PRINT_RUN_CHOICES.includes(p.quantity) && (
+              <option value={p.quantity} hidden>
+                {p.quantity}
+              </option>
+            )}
+            {PRINT_RUN_CHOICES.map(x => (
+              <option key={x} value={x} disabled={!availableCopies.includes(x)}>
+                {x}
               </option>
             ))}
           </select>
+          {availableCopies.length < PRINT_RUN_CHOICES.length && (
+            <small>
+              Harmaana näkyville määrille ei ole hintaa tällä koolla, paperilla
+              ja sivumäärällä.
+            </small>
+          )}
         </label>
         <label className="cover-interior-choice">
           Sisäsivujen taitto
@@ -149,30 +168,7 @@ export default function CoverProduction({
         </label>
         {p.publication && (
           <>
-            <label>
-              Omat kirjakappaleet
-              <select
-                aria-label="Omat kirjakappaleet"
-                value={p.ownCopies || 0}
-                disabled={!isPodSpec(p)}
-                onChange={e => patch({ ownCopies: Number(e.target.value) })}
-              >
-                <option value="0">Ei omia kirjoja</option>
-                {POD_QUANTITIES.map(n => (
-                  <option key={n} value={n}>
-                    {n} kpl – painatus ja toimitus lisätään hintaan
-                  </option>
-                ))}
-              </select>
-            </label>
-            {!isPodSpec(p) && (
-              <p>
-                Omien 1–10 kirjan hinnat on vahvistettu A5-kokoiselle,
-                100-sivuiselle kirjalle 80 g:n paperilla. Muista vaihtoehdoista
-                pyydetään erillinen painatustarjous; julkaisu onnistuu ilman
-                omaa painosta.
-              </p>
-            )}
+            <p>Valitse 0, jos haluat julkaisun ilman omaa painosta.</p>
             <label>
               <input
                 type="checkbox"

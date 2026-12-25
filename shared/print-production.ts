@@ -12,6 +12,7 @@ export function layoutPriceCents(format: string) {
 }
 export const DELIVERY_CENTS = 5000;
 export const PUBLICATION_SERVICE_CENTS = 7900;
+export const PRINT_RUN_CHOICES = [...POD_QUANTITIES, 25, 50, 100, 200];
 export const productionSchema = z
   .object({
     format: z.string().max(20),
@@ -22,7 +23,7 @@ export const productionSchema = z
     publication: z.boolean().optional(),
     ownCopyRequested: z.boolean().optional(),
     ebookRequested: z.boolean().optional(),
-    ownCopies: z.number().int().min(0).max(10).optional(),
+    ownCopies: z.number().int().min(0).max(200).optional(),
   })
   .refine(p => !!printEntry(p), {
     message:
@@ -74,6 +75,19 @@ export function quantitiesFor(
     ? QUANTITIES.filter(q => (e.prices as Record<string, number>)[q] != null)
     : [];
 }
+export function copyQuantitiesFor(
+  p: Pick<Production, "format" | "paper" | "pages">
+) {
+  if (isPodSpec(p)) return POD_QUANTITIES;
+  const row = SOFTCOVER_PRICING.find(
+    x => x.format === p.format && x.paper === p.paper && x.pages === p.pages
+  );
+  return row
+    ? PRINT_RUN_CHOICES.filter(
+        n => (row.prices as Record<string, number>)[n] > 0
+      )
+    : [];
+}
 export function printEntry(
   p: Pick<
     Production,
@@ -93,7 +107,8 @@ export function printEntry(
   if (p.publication)
     return e &&
       p.quantity === 1 &&
-      (!(p.ownCopies || p.ownCopyRequested) || isPodSpec(p))
+      (!(p.ownCopies || p.ownCopyRequested) ||
+        copyQuantitiesFor(p).includes(p.ownCopies || 0))
       ? e
       : null;
   if (p.ownCopyRequested || p.ownCopies || p.ebookRequested) return null;
@@ -125,7 +140,19 @@ export function printQuote(
       p.interior === "layout" ? layoutPriceCents(p.format) : 0;
     const copies = p.ownCopies || 0;
     const physical = copies
-      ? podPrice(copies)
+      ? printQuote(
+          {
+            ...p,
+            publication: false,
+            ownCopies: undefined,
+            ownCopyRequested: undefined,
+            ebookRequested: undefined,
+            quantity: copies,
+            interior: "ready",
+          },
+          deliveryCents,
+          now
+        )!
       : { printCents: 0, deliveryCents: 0 };
     return {
       unitCents: copies ? physical.printCents / copies : 0,
@@ -136,10 +163,12 @@ export function printQuote(
       subtotalCents:
         PUBLICATION_SERVICE_CENTS + physical.printCents + layoutCents,
       totalCents:
-        PUBLICATION_SERVICE_CENTS +
-        physical.printCents +
-        physical.deliveryCents +
-        layoutCents,
+        physical.deliveryCents === null
+          ? null
+          : PUBLICATION_SERVICE_CENTS +
+            physical.printCents +
+            physical.deliveryCents +
+            layoutCents,
     };
   }
   if (isPodSpec(p)) {
@@ -216,7 +245,11 @@ export function normalizeProduction(
   patch: Partial<Production>
 ): Production {
   const next = { ...p, ...patch };
-  if (next.publication && !isPodSpec(next)) {
+  if (
+    next.publication &&
+    next.ownCopies &&
+    !copyQuantitiesFor(next).includes(next.ownCopies)
+  ) {
     next.ownCopies = 0;
     next.ownCopyRequested = false;
   }
