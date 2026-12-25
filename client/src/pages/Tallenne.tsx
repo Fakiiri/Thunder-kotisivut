@@ -204,12 +204,12 @@ export function TallenneSivu() {
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
           value={website} onChange={e => setWebsite(e.target.value)}
           className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-        <label className="flex items-start gap-3 text-sm text-foreground/80">
+        <label className="flex items-start gap-3 text-sm text-white/80">
           <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}
             className="mt-1 h-4 w-4 accent-orange-500" />
           <span>
             Lähetä minulle videon linkki sähköpostiin ja Santerin viisi viestiä oman kirjan julkaisemisesta.
-            Voin perua tilauksen milloin tahansa. <Link href="/tietosuoja" className="underline">Tietosuoja</Link>
+            Voin perua tilauksen milloin tahansa. <Link href="/tietosuoja" className="underline text-white">Tietosuoja</Link>
           </span>
         </label>
         {error && <p className="text-red-500 text-sm" role="alert">{error}</p>}
