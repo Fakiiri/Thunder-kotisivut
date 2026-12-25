@@ -75,4 +75,4 @@ Kustantamon "ei" voi kertoa julkaisuohjelmasta, kohderyhmästä tai käsikirjoit
 
 *Haluatko tarkistaa ensin, että kaikki on valmista? [Lataa ilmainen 10 askeleen tarkistuslista](/lataa-opas).*
 
-Pakettihinnat koskevat valmiita, alle 250-sivuisia käsikirjoituksia. Oikoluku ja sisällön muokkaus eivät sisälly paketteihin. Hinnat sisältävät ALV:n 13,5 %. Tuotannon tavoiteaikataulu on noin 4–8 viikkoa valmiista aineistosta. Painotalon aikataulu, toimitukset ja sesonki voivat vaikuttaa kestoon; sovimme aikataulun teoskohtaisesti.
+Pakettihinnat koskevat valmiita, alle 250-sivuisia käsikirjoituksia. Oikoluku ja sisällön muokkaus eivät sisälly paketteihin. Digi-paketin hinta sisältää ALV:n 25,5 %, Printti- ja Premium-pakettien hinnat 13,5 %. Tuotannon tavoiteaikataulu on noin 4–8 viikkoa valmiista aineistosta. Painotalon aikataulu, toimitukset ja sesonki voivat vaikuttaa kestoon; sovimme aikataulun teoskohtaisesti.

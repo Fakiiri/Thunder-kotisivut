@@ -11,7 +11,7 @@ export const PACKAGES = [
     id: "digi",
     name: "Digi",
     price: "890",
-    priceNote: " sis. ALV 13,5 %",
+    priceNote: " sis. ALV 25,5 %",
     tagline: "Digitaalinen julkaisu",
     highlight: false,
     description: "Täydellinen digitaalinen julkaisupaketti kirjallesi — e-kirja, äänikirja ja jakelu kaikkiin suomalaisiin suoratoistopalveluihin.",
@@ -544,7 +544,7 @@ Omakustantamot, tai julkaisualustat, kuten tykkäämme Thunder Kustannuksella sa
 - Kaikki palvelut koordinoitu yhteen prosessiin
 - Selkeä kokonaishinta ilman yllätyksiä
 
-Thunder Kustannuksen julkaisupaketit (sis. ALV 13,5 %):
+Thunder Kustannuksen julkaisupaketit (Digi sis. ALV 25,5 %, Printti ja Premium sis. ALV 13,5 %):
 
 - **Digi 890 €:** taitto, kansi, e-kirja, äänikirja ja jakelu.
 - **Printti 1 690 €:** Digi-paketin palvelut ja 50 painettua kirjaa.
