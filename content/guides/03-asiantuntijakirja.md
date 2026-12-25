@@ -69,7 +69,7 @@ Siksi Thunderin **Premium-paketissa** on Printti-paketin sisällön lisäksi:
 - Kirjan markkinoinnin verkkovalmennus
 - Prioriteettituki 12 kuukaudeksi
 
-Premium maksaa 2 990 € (sis. ALV 25,5 %). Maksusivulla näet myös tarjolla olevat Klarna-vaihtoehdot ja niiden ehdot. Maksettu mainonta ei sisälly pakettiin. Median julkaisupäätöksiä emme voi luvata.
+Premium maksaa 2 990 € (sis. ALV 13,5 %). Maksusivulla näet myös tarjolla olevat Klarna-vaihtoehdot ja niiden ehdot. Maksettu mainonta ei sisälly pakettiin. Median julkaisupäätöksiä emme voi luvata.
 
 Paketti koskee valmista, alle 250-sivuista käsikirjoitusta. Oikoluku ja sisällön muokkaus eivät sisälly pakettiin. Tavoiteaikataulu tuotannolle on noin 4–8 viikkoa valmiista aineistosta. Painotalon aikataulu, toimitukset ja kiiresesonki voivat vaikuttaa kestoon; sovimme aikataulun teoskohtaisesti.
 

@@ -70,4 +70,4 @@ Kaikki hinnat sisältävät ALV:n. Maksa kerralla tai osissa Klarnalla. Näet si
 
 *Aloitatko vasta? [Lataa ilmainen 10 askeleen tarkistuslista](/lataa-opas) ja tulosta se työpöydän viereen.*
 
-Pakettihinnat koskevat valmiita, alle 250-sivuisia käsikirjoituksia. Oikoluku ja sisällön muokkaus eivät sisälly paketteihin. Hinnat sisältävät ALV:n 25,5 %. Tuotannon tavoiteaikataulu on noin 4–8 viikkoa valmiista aineistosta. Painotalon aikataulu, toimitukset ja sesonki voivat vaikuttaa kestoon; sovimme aikataulun teoskohtaisesti.
+Pakettihinnat koskevat valmiita, alle 250-sivuisia käsikirjoituksia. Oikoluku ja sisällön muokkaus eivät sisälly paketteihin. Hinnat sisältävät ALV:n 13,5 %. Tuotannon tavoiteaikataulu on noin 4–8 viikkoa valmiista aineistosta. Painotalon aikataulu, toimitukset ja sesonki voivat vaikuttaa kestoon; sovimme aikataulun teoskohtaisesti.

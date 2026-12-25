@@ -54,7 +54,7 @@ Lue myös: [Kirjan kirjoittaminen aloittelijalle: Miten aloitan?](/oppaat/kirjan
 
 ## Maksa kerralla tai osissa
 
-Printti-paketti maksaa 1 690 € ja Premium 2 990 € (sis. ALV 25,5 %). Maksusivulla voi olla tarjolla myös Klarna. Näet sinulle tarjolla olevat maksuvaihtoehdot ja ehdot ennen maksamista. Lahjaksi annettavan julkaisun järjestelyt sovitaan ensin kanssamme.
+Printti-paketti maksaa 1 690 € ja Premium 2 990 € (sis. ALV 13,5 %). Maksusivulla voi olla tarjolla myös Klarna. Näet sinulle tarjolla olevat maksuvaihtoehdot ja ehdot ennen maksamista. Lahjaksi annettavan julkaisun järjestelyt sovitaan ensin kanssamme.
 
 ## Kenelle kirja lahjaksi sopii?
 

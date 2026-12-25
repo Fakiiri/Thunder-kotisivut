@@ -87,6 +87,8 @@ export function serveStatic(
     "/linkit",
     "/ukk",
     "/nain-julkaiset",
+    "/tallenne",
+    "/tallenne/katso",
   ]);
 
   app.use("*", (req, res) => {

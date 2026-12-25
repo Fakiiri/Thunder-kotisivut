@@ -3,6 +3,7 @@ import { registerGuideRoutes } from "../guides";
 import { registerQuoteRoutes } from "../quote";
 import { registerMagnetRoutes } from "../magnet";
 import { registerSampleRoutes } from "../sample";
+import { registerTallenneRoutes } from "../tallenne";
 import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
@@ -47,6 +48,7 @@ async function startServer() {
   registerQuoteRoutes(app);
   registerMagnetRoutes(app);
   registerSampleRoutes(app);
+  registerTallenneRoutes(app);
   app.get("/varaa-puhelu", (_req, res) => {
     res.redirect(302, QUIZ_BOOKING_URL);
   });

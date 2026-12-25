@@ -65,8 +65,8 @@ export default function NainJulkaiset() {
           <h2 className="thunder-heading text-3xl md:text-4xl mb-3">{l === "en" ? "Three real examples" : "Kolme laskuesimerkkiä"}</h2>
           <p className="text-muted-foreground mb-8 max-w-2xl">
             {l === "en"
-              ? "One price, no extras. Prices include VAT 25.5% and apply to finished manuscripts under 250 pages."
-              : "Yksi hinta, ei lisälaskuja. Hinnat sisältävät alv:n 25,5 % ja koskevat valmista, alle 250-sivuista käsikirjoitusta."}
+              ? "One price, no extras. Prices include VAT 13.5% and apply to finished manuscripts under 250 pages."
+              : "Yksi hinta, ei lisälaskuja. Hinnat sisältävät alv:n 13,5 % ja koskevat valmista, alle 250-sivuista käsikirjoitusta."}
           </p>
           <div className="grid gap-6 md:grid-cols-3">
             {EXAMPLES.map(e => (

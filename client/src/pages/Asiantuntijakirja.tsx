@@ -148,8 +148,8 @@ export default function Asiantuntijakirja() {
               </Link>
               <p className="mt-4 text-sm text-white/60">
                 {en
-                  ? "Premium 2 990 € incl. VAT 25.5% · Klarna available at checkout"
-                  : "Premium 2 990 € sis. ALV 25,5 % · Myös Klarna maksusivulla"}
+                  ? "Premium 2 990 € incl. VAT 13.5% · Klarna available at checkout"
+                  : "Premium 2 990 € sis. ALV 13,5 % · Myös Klarna maksusivulla"}
               </p>
             </div>
             <div className="relative max-w-sm mx-auto w-full">
@@ -218,7 +218,7 @@ export default function Asiantuntijakirja() {
               </p>
               <p className="text-5xl font-extrabold thunder-orange">2 990 €</p>
               <p className="text-sm text-muted-foreground mt-2 mb-7">
-                {en ? "incl. VAT 25.5%" : "sis. ALV 25,5 %"}
+                {en ? "incl. VAT 13.5%" : "sis. ALV 13,5 %"}
               </p>
               <Link
                 href="/tarjouspyynto"

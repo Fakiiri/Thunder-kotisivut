@@ -19,6 +19,7 @@ import QuizPrivacy from "./pages/QuizPrivacy";
 import Linkit from "./pages/Linkit";
 import Ukk from "./pages/Ukk";
 import NainJulkaiset from "./pages/NainJulkaiset";
+import { TallenneKatso, TallenneSivu } from "./pages/Tallenne";
 import { KurssiSivu, MuistelmaSivu, NaytekirjaSivu } from "./pages/Magneetti";
 import { GUIDES } from "./lib/data";
 
@@ -39,6 +40,8 @@ const paths = new Set([
   "/linkit",
   "/ukk",
   "/nain-julkaiset",
+  "/tallenne",
+  "/tallenne/katso",
 ]);
 export function renderPage(
   url: string,
@@ -78,6 +81,8 @@ export function renderPage(
                 <Route path="/linkit" component={Linkit} />
                 <Route path="/ukk" component={Ukk} />
                 <Route path="/nain-julkaiset" component={NainJulkaiset} />
+                <Route path="/tallenne/katso" component={TallenneKatso} />
+                <Route path="/tallenne" component={TallenneSivu} />
                 <Route path="/meista" component={Meista} />
                 <Route path="/kirjat" component={Kirjat} />
                 <Route path="/oppaat" component={Oppaat} />
