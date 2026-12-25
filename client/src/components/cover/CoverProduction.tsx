@@ -10,6 +10,7 @@ import {
   formatMm,
   type Production,
 } from "@shared/print-production";
+import { isPodSpec, POD_QUANTITIES } from "@shared/pod-pricing";
 export default function CoverProduction({
   production: p,
   onChange,
@@ -39,12 +40,35 @@ export default function CoverProduction({
         <strong>
           {formatMoney(q.totalCents!)}
           <small>
-            painatus, toimitus
+            {p.publication
+              ? "julkaisu, valitut kirjat ja toimitus"
+              : "painatus, toimitus"}
             {p.interior === "layout" ? " ja sisäsivujen taitto" : ""}, sis. alv
           </small>
         </strong>
       </div>
       <fieldset disabled={disabled} className="cover-production-inputs">
+        <label>
+          Palvelu
+          <select
+            aria-label="Palvelu"
+            value={p.publication ? "publication" : "print"}
+            onChange={e =>
+              patch({
+                publication: e.target.value === "publication",
+                ownCopies: 0,
+                ownCopyRequested: false,
+                ebookRequested: false,
+                quantity: e.target.value === "publication" ? 1 : 25,
+              })
+            }
+          >
+            <option value="print">Painatus omaan käyttöön</option>
+            <option value="publication">
+              Julkaisu kirjakauppoihin 79 € + mahdolliset omat kirjat
+            </option>
+          </select>
+        </label>
         <label>
           Kirjan koko
           <select
@@ -98,7 +122,7 @@ export default function CoverProduction({
           >
             {quantitiesFor(p).map(x => (
               <option key={x} value={x}>
-                {x} kpl
+                {p.publication ? "Julkaisupalvelu, 1 teos" : `${x} kpl`}
               </option>
             ))}
           </select>
@@ -123,6 +147,43 @@ export default function CoverProduction({
             </option>
           </select>
         </label>
+        {p.publication && (
+          <>
+            <label>
+              Omat kirjakappaleet
+              <select
+                aria-label="Omat kirjakappaleet"
+                value={p.ownCopies || 0}
+                disabled={!isPodSpec(p)}
+                onChange={e => patch({ ownCopies: Number(e.target.value) })}
+              >
+                <option value="0">Ei omia kirjoja</option>
+                {POD_QUANTITIES.map(n => (
+                  <option key={n} value={n}>
+                    {n} kpl – painatus ja toimitus lisätään hintaan
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!isPodSpec(p) && (
+              <p>
+                Omien 1–10 kirjan hinnat on vahvistettu A5-kokoiselle,
+                100-sivuiselle kirjalle 80 g:n paperilla. Muista vaihtoehdoista
+                pyydetään erillinen painatustarjous; julkaisu onnistuu ilman
+                omaa painosta.
+              </p>
+            )}
+            <label>
+              <input
+                type="checkbox"
+                checked={!!p.ebookRequested}
+                onChange={e => patch({ ebookRequested: e.target.checked })}
+              />{" "}
+              Haluan myös e-kirjan muunnoksen. Sovitaan toteutus aineiston
+              tarkistuksessa.
+            </label>
+          </>
+        )}
       </fieldset>
       <dl className="cover-dimensions">
         <div>
@@ -159,7 +220,9 @@ export default function CoverProduction({
         {p.interior === "layout"
           ? "Sisäsivujen taitto voi muuttaa sivumäärää, hintaa ja selän leveyttä. Lopullinen kansi vahvistetaan taiton valmistuttua."
           : "PDF:n sivut lasketaan tilausvaiheessa tiedostosta ja täydennetään hinnaston seuraavaan sivumäärään tyhjillä loppusivuilla."}{" "}
-        Tämä hinnasto koskee pehmeäkantisia kirjoja. Kotiintoimitus{" "}
+        {p.publication
+          ? "Julkaisumaksu 79 € sisältää ISBN:n ja tuotetietojen ilmoittamisen jakeluun. Omat kappaleet ja niiden toimitus veloitetaan vain erikseen valittuina. Valittujen kirjojen toimitus "
+          : "Tämä hinnasto koskee pehmeäkantisia kirjoja. Kotiintoimitus "}
         {formatMoney(q.deliveryCents!)}
         sisältyy yllä näkyvään kokonaishintaan. Yli 200 kirjan tilauksista pyydä
         tarjous.

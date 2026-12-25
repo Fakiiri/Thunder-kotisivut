@@ -154,6 +154,7 @@ export default function Kansisuunnittelija() {
   const [checkoutAvailable, setCheckoutAvailable] = useState(false);
   // Legacy email-link/account tools are retained, but disabled in the purchase flow.
   const showPrivateTools = false;
+  const [publicationAvailable, setPublicationAvailable] = useState(false);
   const [directOrderAvailable, setDirectOrderAvailable] = useState(false);
   const [pdfLockedPages, setPdfLockedPages] = useState<number | null>(null);
   useEffect(() => {
@@ -163,6 +164,7 @@ export default function Kansisuunnittelija() {
       .then(status => {
         if (active) {
           setDirectOrderAvailable(status?.directOrderEnabled === true);
+          setPublicationAvailable(status?.publicationEnabled === true);
           setIntakeAvailable(status?.submissionEnabled === true);
           setCheckoutAvailable(status?.checkoutEnabled === true);
           setCloudAvailable(
@@ -259,6 +261,9 @@ export default function Kansisuunnittelija() {
       pages: Number(query.get("pages")),
       quantity: Number(query.get("quantity")),
       interior: "ready",
+      ...(query.get("service") === "publication"
+        ? { publication: true, ownCopies: Number(query.get("ownCopies") || 0) }
+        : {}),
     });
     loadDraft()
       .then(async draft => {
@@ -562,7 +567,11 @@ export default function Kansisuunnittelija() {
       <div className="cover-buy-bar">
         <div>
           <strong>{formatMoney(printQuote(p.production)!.totalCents!)}</strong>
-          <span>Painatus ja toimitus, sis. alv</span>
+          <span>
+            {p.production.publication
+              ? "Julkaisu ja valitut lisäpalvelut, sis. alv"
+              : "Painatus ja toimitus, sis. alv"}
+          </span>
         </div>
         <a href="#kannen-tilaus" className="cover-primary">
           Jatka tilaamaan →
@@ -1125,7 +1134,10 @@ export default function Kansisuunnittelija() {
       {import.meta.env.DEV || directOrderAvailable ? (
         <DirectCoverOrder
           project={p}
-          enabled={directOrderAvailable}
+          enabled={
+            directOrderAvailable &&
+            (!p.production.publication || publicationAvailable)
+          }
           onPdfLock={setPdfLockedPages}
           onProduction={production =>
             update({ ...currentProject.current, production })

@@ -12,6 +12,7 @@ import { exportReviewCover } from "./prepress";
 export type AccessMail = { email: string; url: string };
 export type CoverRouteOptions = {
   directOrderEnabled?: boolean;
+  publicationEnabled?: boolean;
   submissions?: CoverSubmissions | null;
   checkout?: CoverCheckoutService | null;
   productionPackage?: (
@@ -98,6 +99,7 @@ export function registerCoverRoutes(app: Express, config: CoverRouteOptions) {
         !!config.submissions &&
         !!config.checkout &&
         !!config.vault,
+      publicationEnabled: !!config.publicationEnabled && !!config.checkout,
       maxProjects: 5,
       maxImageMB: 12,
     })
@@ -269,6 +271,18 @@ export function registerCoverRoutes(app: Express, config: CoverRouteOptions) {
           })
           .strict()
           .parse(req.body);
+        if (
+          input.project.production.publication &&
+          !config.publicationEnabled
+        ) {
+          res
+            .status(503)
+            .json({
+              error:
+                "Julkaisupalvelun maksu ei ole vielä käytössä. Tiedostoja ei lähetetty eikä maksua veloitettu.",
+            });
+          return;
+        }
         const requestId = input.submission.requestId,
           name = orderCookie(requestId);
         let session = cookieToken(req, name),
@@ -454,12 +468,10 @@ export function registerCoverRoutes(app: Express, config: CoverRouteOptions) {
       );
       res.type("application/zip").send(Buffer.from(pack.zip, "base64"));
     } catch {
-      res
-        .status(409)
-        .json({
-          error:
-            "Tuotantopakettia valmistellaan tai aineisto tarvitsee erillisen taittotyön. Ota tarvittaessa yhteyttä Thunderille.",
-        });
+      res.status(409).json({
+        error:
+          "Tuotantopakettia valmistellaan tai aineisto tarvitsee erillisen taittotyön. Ota tarvittaessa yhteyttä Thunderille.",
+      });
     }
   });
   router.get("/checkout/:id", async (req, res) => {

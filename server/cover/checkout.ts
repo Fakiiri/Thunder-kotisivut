@@ -25,6 +25,9 @@ export type ApprovedPrintQuote = {
   deliveryCents: number;
   totalCents: number;
   provisional: boolean;
+  publication?: boolean;
+  publicationCents?: number;
+  ownCopies?: number;
   pagePolicyVersion: typeof PAGE_PRICE_POLICY_VERSION | "actual-pages-v1";
   approvedAt: number;
   expires: number;
@@ -96,10 +99,21 @@ function buildStoredQuote(
     [q.printCents, q.layoutCents, q.deliveryCents].some(
       x => !Number.isSafeInteger(x) || x < 0
     ) ||
-    q.printCents + q.layoutCents + q.deliveryCents !== q.totalCents
+    q.printCents +
+      q.layoutCents +
+      q.deliveryCents +
+      ("publicationCents" in q ? q.publicationCents || 0 : 0) !==
+      q.totalCents
   )
     throw Error("invalid-quote");
   const value: Omit<ApprovedPrintQuote, "digest"> = {
+    ...(p.publication
+      ? {
+          publication: true,
+          publicationCents: 7900,
+          ownCopies: p.ownCopies || 0,
+        }
+      : {}),
     id: source.receipt.id,
     sourceDigest: source.digest,
     email: source.customer.email.toLowerCase(),
@@ -129,7 +143,9 @@ export function validateApprovedQuote(q: ApprovedPrintQuote, now: number) {
     createHash("sha256").update(JSON.stringify(value)).digest("hex") !==
       digest ||
     q.expires <= now ||
-    ![PAGE_PRICE_POLICY_VERSION, "actual-pages-v1"].includes(q.pagePolicyVersion) ||
+    ![PAGE_PRICE_POLICY_VERSION, "actual-pages-v1"].includes(
+      q.pagePolicyVersion
+    ) ||
     q.approvedAt > now ||
     !z.email().safeParse(q.email).success
   )
@@ -141,7 +157,12 @@ export class ThunderCheckoutClient {
     private settings: {
       secret: string;
       mode: "test" | "live";
-      taxRates: { print: string; layout: string; delivery: string };
+      taxRates: {
+        print: string;
+        layout: string;
+        delivery: string;
+        publication?: string;
+      };
     },
     private request: typeof fetch = fetch
   ) {
@@ -173,8 +194,13 @@ export class ThunderCheckoutClient {
     });
     if (!response.ok) {
       const failure = await response.json().catch(() => ({}));
-      const code = [failure.error?.type, failure.error?.code, failure.error?.param]
-        .filter(x => typeof x === "string" && /^[a-zA-Z0-9_.]+$/.test(x)).join(":");
+      const code = [
+        failure.error?.type,
+        failure.error?.code,
+        failure.error?.param,
+      ]
+        .filter(x => typeof x === "string" && /^[a-zA-Z0-9_.]+$/.test(x))
+        .join(":");
       throw Error("stripe-unavailable:" + response.status + ":" + code);
     }
     return response.json();
@@ -190,7 +216,9 @@ export class ThunderCheckoutClient {
     )
       throw Error("thunder-account-not-verified");
     for (const id of Array.from(
-      new Set(Object.values(this.settings.taxRates))
+      new Set(
+        Object.values(this.settings.taxRates).filter((id): id is string => !!id)
+      )
     )) {
       const rate = await this.call("/tax_rates/" + id);
       if (
@@ -198,7 +226,8 @@ export class ThunderCheckoutClient {
         rate.active !== true ||
         rate.inclusive !== true ||
         rate.livemode !== (this.settings.mode === "live") ||
-        rate.percentage !== 13.5
+        rate.percentage !==
+          (id === this.settings.taxRates.publication ? 25.5 : 13.5)
       )
         throw Error("inclusive-tax-rate-required");
     }
@@ -242,6 +271,8 @@ export class ThunderCheckoutClient {
   ): Promise<PrintCheckoutSession> {
     if (!this.verified) throw Error("thunder-account-not-verified");
     validateApprovedQuote(quote, now);
+    if (quote.publication && !this.settings.taxRates.publication)
+      throw Error("publication-tax-rate-required");
     if (
       !uuid.safeParse(attempt.id).success ||
       !Number.isSafeInteger(attempt.createdAt) ||
@@ -253,8 +284,9 @@ export class ThunderCheckoutClient {
     )
       throw Error("invalid-attempt");
     const body = new URLSearchParams({
-      "custom_text[submit][message]":
-        quote.provisional ? PAGE_PRICE_NOTICE : PDF_PRICE_NOTICE,
+      "custom_text[submit][message]": quote.provisional
+        ? PAGE_PRICE_NOTICE
+        : PDF_PRICE_NOTICE,
       mode: "payment",
       locale: "fi",
       currency: "eur",
@@ -283,10 +315,19 @@ export class ThunderCheckoutClient {
       body.set("payment_intent_data[metadata][" + key + "]", value);
     }
     const lines = [
+      ...(quote.publication
+        ? [
+            {
+              name: "Oman kirjan julkaisu, ISBN ja kirjakauppajakelu",
+              amount: quote.publicationCents!,
+              tax: this.settings.taxRates.publication!,
+            },
+          ]
+        : []),
       {
         name:
           "Kirjan painatus, " +
-          quote.quantity +
+          (quote.publication ? quote.ownCopies || 0 : quote.quantity) +
           " kpl, " +
           quote.format +
           " mm, " +
@@ -300,7 +341,9 @@ export class ThunderCheckoutClient {
             {
               name: "Sisäsivujen taitto",
               amount: quote.layoutCents,
-              tax: this.settings.taxRates.layout,
+              tax: quote.publication
+                ? this.settings.taxRates.publication!
+                : this.settings.taxRates.layout,
             },
           ]
         : []),

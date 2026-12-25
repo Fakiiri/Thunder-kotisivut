@@ -66,6 +66,7 @@ export function serveStatic(
   const pagePaths = new Set([
     "/",
     "/hinnat",
+    "/julkaise-oma-kirja",
     "/julkaisutesti",
     "/kansisuunnittelija",
     "/kirjat",

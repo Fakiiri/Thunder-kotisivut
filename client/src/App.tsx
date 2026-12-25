@@ -1,3 +1,4 @@
+import JulkaiseOmaKirja from "./pages/JulkaiseOmaKirja";
 import KansiMaksu from "./pages/KansiMaksu";
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
@@ -39,6 +40,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/hinnat" component={Hinnat} />
+      <Route path="/julkaise-oma-kirja" component={JulkaiseOmaKirja} />
       {Kansisuunnittelija && (
         <Route path="/kansisuunnittelija">
           <Suspense
