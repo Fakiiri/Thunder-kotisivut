@@ -39,7 +39,7 @@ export function GuideEstimate({
       </p>
       {!compact && (
         <p className="text-sm leading-relaxed mb-5 text-muted-foreground">
-          Digi 890 € · Printti 1 690 € · Premium 2 990 € (sis. ALV 13,5 %).
+          Digi 890 € (sis. ALV 25,5 %) · Printti 1 690 € · Premium 2 990 € (sis. ALV 13,5 %).
           Valmiille, alle 250-sivuisille käsikirjoituksille. Oikea ihminen
           tarkistaa ja editoi jokaisen kirjan ennen julkaisua.
         </p>
@@ -62,7 +62,7 @@ export function AudioPackageCallout() {
         Thunderin Digi-paketissa äänikirja on mukana.
       </h2>
       <p className="leading-relaxed text-white/80 mb-4">
-        890 € (sis. ALV 13,5 %) sisältää taiton, kannen, e-kirjan, äänikirjan ja
+        890 € (sis. ALV 25,5 %) sisältää taiton, kannen, e-kirjan, äänikirjan ja
         jakelun Storyteliin, BookBeatiin, Nextoryyn ja Spotifyhin.
       </p>
       <Link

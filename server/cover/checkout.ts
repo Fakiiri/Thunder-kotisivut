@@ -226,8 +226,7 @@ export class ThunderCheckoutClient {
         rate.active !== true ||
         rate.inclusive !== true ||
         rate.livemode !== (this.settings.mode === "live") ||
-        rate.percentage !==
-          (id === this.settings.taxRates.publication ? 25.5 : 13.5)
+        rate.percentage !== 13.5
       )
         throw Error("inclusive-tax-rate-required");
     }

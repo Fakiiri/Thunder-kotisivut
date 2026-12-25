@@ -88,9 +88,7 @@ function provider(
           active: true,
           inclusive: options.inclusive !== false,
           livemode: false,
-          percentage: String(url).endsWith("/txr_publication")
-            ? 25.5
-            : (options.percentage ?? 13.5),
+          percentage: options.percentage ?? 13.5,
         })
       );
     return new Response(

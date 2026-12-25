@@ -24,7 +24,7 @@ Työhaara: `feature/single-copy-publishing`. Ei julkaistu tuotantoon.
 
 ## Julkaisun edellytys: maksun verotieto
 
-Nykyinen `COVER_STRIPE_TAX_RATES` sisältää painatuksen 13,5 %:n verotietoja. Erillistä, kirjaa sisältämätöntä julkaisupalvelua ei saa veloittaa automaattisesti samalla verokoodilla. Lisää samaan JSON-objektiin `publication`-avain, jonka arvo on Thunderin Stripe-tilin (`acct_1URH3eDSRtkovYbq`) aktiivinen, veron sisältävä 25,5 %:n `txr_…`-tunnus. Älä vaihda olemassa olevia painatuksen, taiton tai toimituksen asetuksia tämän työn yhteydessä.
+`COVER_STRIPE_TAX_RATES`-asetuksen print-, layout-, delivery- ja publication-arvojen tulee osoittaa Thunderin Stripe-tilin aktiiviseen, hintaan sisältyvään 13,5 %:n verokantaan. Digi-paketin erillinen verokanta on 25,5 %. Julkaisupalvelun verollinen kokonaishinta säilyy 79 eurossa.
 
 Palvelin tarkistaa verotiedon oikean tilin kautta. Uusi julkaisumaksu on estetty, jos tunnusta ei ole määritetty. Vanha painatuspolku toimii ilman uutta avainta. Tuotannossa tarvitaan tämän jälkeen uusi julkaisu/uudelleenkäynnistys ja testimaksu Thunderin sovitussa testikäytännössä. Koemaksua ei ole tehty tämän työn aikana.
 

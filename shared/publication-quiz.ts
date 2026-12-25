@@ -191,7 +191,7 @@ export function quizResult(a: QuizAnswers) {
     ...personalDirection(a),
     steps,
     caveat:
-      "Suositus perustuu vastauksiisi, ei käsikirjoituksen lukemiseen tai myyntiennusteeseen. Pakettihinnat sisältävät ALV:n 13,5 % ja koskevat valmiita, alle 250-sivuisia käsikirjoituksia. Muut laajuudet arvioidaan erikseen.",
+      "Suositus perustuu vastauksiisi, ei käsikirjoituksen lukemiseen tai myyntiennusteeseen. Digi-paketin hinta sisältää ALV:n 25,5 %, Printti- ja Premium-pakettien hinnat 13,5 % ja koskevat valmiita, alle 250-sivuisia käsikirjoituksia. Muut laajuudet arvioidaan erikseen.",
     notes: [
       a.copies === "many" && a.launch !== "support"
         ? "Yli 50 kappaleen painos kannattaa hinnoitella erikseen. Suurempi painos ei yksin edellytä Premium-pakettia."
