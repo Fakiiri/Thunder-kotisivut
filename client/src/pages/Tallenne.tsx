@@ -10,7 +10,6 @@ import { magnetSource } from "@/lib/magnet-source";
 import { paymentLinkFor } from "@/lib/payments";
 import {
   TALLENNE_CHAPTERS,
-  TALLENNE_DURATION_MIN,
   TALLENNE_EMAIL_KEY,
   TALLENNE_NAME_KEY,
   TALLENNE_PACKAGES,
@@ -22,6 +21,8 @@ import {
   checkoutUrl,
   formatChapter,
 } from "../../../shared/tallenne";
+
+const TALLENNE_OG_IMAGE = "https://www.thunderkustannus.fi/images/tallenne-kansi.jpg";
 
 type Fbq = (...a: unknown[]) => void;
 const fbq = (...a: unknown[]) => (window as Window & { fbq?: Fbq }).fbq?.(...a);
@@ -148,7 +149,10 @@ export function TallenneSivu() {
     description:
       "Maksuton video oman kirjan julkaisemisesta: mitä julkaisu maksaa, miten käsikirjoituksesta tulee kirja ja paljonko sinulle jää.",
     canonical: TALLENNE_PATH,
-    ogImage: "https://thunderkustannus.fi/images/tallenne-kansi.jpg",
+    ogImage: TALLENNE_OG_IMAGE,
+    ogImageType: "image/jpeg",
+    ogImageWidth: 1280,
+    ogImageHeight: 720,
     noIndex: true,
   });
 
@@ -218,7 +222,7 @@ export function TallenneSivu() {
           {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Play className="w-5 h-5" />}
           Katso video nyt
         </button>
-        <p className="text-xs text-white/70 text-center"><strong className="text-white">Video aukeaa heti.</strong> Saat linkin myös sähköpostiisi, joten voit katsoa sen myöhemminkin. Maksuton, kesto noin {TALLENNE_DURATION_MIN} minuuttia.</p>
+        <p className="text-xs text-white/70 text-center"><strong className="text-white">Video aukeaa heti.</strong> Saat linkin myös sähköpostiisi, joten voit katsoa sen myöhemminkin. Maksuton. Kuulet tärkeimmät asiat nopeasti ja tiiviisti.</p>
       </form>
     </div>
   );
@@ -423,6 +427,10 @@ export function TallenneKatso() {
     title: "Video: 2027. Sinun kirjasi vuosi.",
     description: "Santeri Sandbergin video oman kirjan julkaisemisesta, paketit ja tilaus.",
     canonical: TALLENNE_WATCH_PATH,
+    ogImage: TALLENNE_OG_IMAGE,
+    ogImageType: "image/jpeg",
+    ogImageWidth: 1280,
+    ogImageHeight: 720,
     noIndex: true,
   });
   useEffect(() => {
@@ -460,7 +468,7 @@ export function TallenneKatso() {
             <SelfHostedVideo src={TALLENNE_VIDEO_SRC} playerRef={player} />
           )}
           <p className="text-sm text-muted-foreground mt-3">
-            Kesto noin {TALLENNE_DURATION_MIN} minuuttia. Linkki tähän videoon on myös sähköpostissasi. Voit tilata missä vaiheessa tahansa:{" "}
+            Linkki tähän videoon on myös sähköpostissasi. Voit tilata missä vaiheessa tahansa:{" "}
             <a href="#paketit" className="underline font-semibold text-foreground">katso paketit</a>.
           </p>
 

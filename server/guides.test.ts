@@ -101,7 +101,7 @@ describe("Finnish publication scheduling, without rebuilds", () => {
       const html = await response.text();
       expect(html).toContain(guide.metaTitle);
       expect(html).toContain(guide.metaDescription);
-      expect(html).toContain(`https://thunderkustannus.fi/oppaat/${slug}`);
+      expect(html).toContain(`https://www.thunderkustannus.fi/oppaat/${slug}`);
       expect(
         html.match(/href="\/tarjouspyynto"/g)!.length
       ).toBeGreaterThanOrEqual(2);

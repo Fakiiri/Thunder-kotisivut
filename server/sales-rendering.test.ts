@@ -30,7 +30,7 @@ describe("server-rendered sales pages", () => {
       expect(page.body).not.toContain("opacity:0");
       expect(page.seo.canonical).toBe(route);
       const html = renderHTML(template, page);
-      expect(html).toContain(`href="https://thunderkustannus.fi${route}"`);
+      expect(html).toContain(`href="https://www.thunderkustannus.fi${route}"`);
       expect(html.match(/rel="canonical"/g)).toHaveLength(1);
       expect(html).toContain(page.seo.description.replaceAll("&", "&amp;"));
       expect(html).not.toContain('<div id="root"></div>');

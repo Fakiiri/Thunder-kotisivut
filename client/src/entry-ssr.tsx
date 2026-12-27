@@ -48,7 +48,7 @@ export function renderPage(
   guides: Guide[] = GUIDES
 ): { body: string; seo: SEOProps } | null {
   const pathname =
-    new URL(url, "https://thunderkustannus.fi").pathname.replace(/\/+$/, "") ||
+    new URL(url, "https://www.thunderkustannus.fi").pathname.replace(/\/+$/, "") ||
     "/";
   if (
     !paths.has(pathname) &&

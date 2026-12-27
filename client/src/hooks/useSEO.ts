@@ -2,12 +2,16 @@
 // Hallitsee kaikkien sivujen meta-tagit, Open Graph ja canonical URL:t
 
 import { createContext, useContext, useEffect } from "react";
+import { DEFAULT_OG_IMAGE, SITE_URL, ogImageMeta } from "../../../shared/og-image";
 
 export interface SEOProps {
   title: string;
   description: string;
   canonical?: string;
   ogImage?: string;
+  ogImageType?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   ogType?: "website" | "article";
   keywords?: string;
   noIndex?: boolean;
@@ -17,20 +21,22 @@ export interface SEOProps {
 export const ServerSEO = createContext<{ current?: SEOProps } | null>(null);
 
 const SITE_NAME = "Thunder Kustannus";
-const BASE_URL = "https://thunderkustannus.fi";
-const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.png`;
+const BASE_URL = SITE_URL;
 
 export function useSEO({
   title,
   description,
   canonical,
   ogImage = DEFAULT_OG_IMAGE,
+  ogImageType,
+  ogImageWidth,
+  ogImageHeight,
   ogType = "website",
   keywords,
   noIndex = false,
 }: SEOProps) {
   const serverSEO = useContext(ServerSEO);
-  if (serverSEO) serverSEO.current = { title, description, canonical, ogImage, ogType, keywords, noIndex };
+  if (serverSEO) serverSEO.current = { title, description, canonical, ogImage, ogImageType, ogImageWidth, ogImageHeight, ogType, keywords, noIndex };
   useEffect(() => {
     // Title
     const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
@@ -94,6 +100,10 @@ export function useSEO({
     setMetaProp("og:type", ogType);
     setMetaProp("og:url", canonicalUrl);
     setMetaProp("og:image", ogImage);
+    for (const [property, value] of Object.entries(ogImageMeta(ogImage, ogImageType, ogImageWidth, ogImageHeight))) {
+      if (value) setMetaProp(property, value);
+      else document.querySelector(`meta[property="${property}"]`)?.remove();
+    }
     setMetaProp("og:image:alt", `${SITE_NAME} – Sinun tarinasi kirjaksi`);
     setMetaProp("og:site_name", SITE_NAME);
     setMetaProp("og:locale", "fi_FI");
@@ -105,5 +115,5 @@ export function useSEO({
     setMetaName("twitter:image", ogImage);
     setMetaName("twitter:image:alt", `${SITE_NAME} – Sinun tarinasi kirjaksi`);
 
-  }, [title, description, canonical, ogImage, ogType, keywords, noIndex]);
+  }, [title, description, canonical, ogImage, ogImageType, ogImageWidth, ogImageHeight, ogType, keywords, noIndex]);
 }
