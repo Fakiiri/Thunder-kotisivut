@@ -5,7 +5,10 @@ import {
   productionSchema,
   coverGeometry,
   normalizeProduction,
+  copyQuantitiesFor,
 } from "../../shared/print-production";
+import { SOFTCOVER_PRICING } from "../../shared/print-pricing-data";
+import { pricedPdfPages } from "../../shared/pdf-manuscript";
 import { createProject } from "../../client/src/lib/cover/model";
 import { renderPage } from "../../client/src/entry-ssr";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -81,20 +84,27 @@ describe("POD quotation and 79-euro publication", () => {
     }
     for (const q of [0, 11, 1.5, NaN]) expect(() => podPrice(q)).toThrow();
   });
-  it("supports the supplied A5/100 specification without guessing other 1-copy prices", () => {
-    const p = { ...createProject().production, pages: 100, quantity: 1 };
+  it("keeps small runs exclusive to publication and retains the supplied A5 prices", () => {
+    const p = {
+      ...createProject().production,
+      publication: true,
+      ownCopies: 1,
+      pages: 100,
+      quantity: 1,
+    };
     expect(productionSchema.parse(p)).toEqual(p);
     expect(printQuote(p)).toMatchObject({
       printCents: 1890,
       deliveryCents: 3246,
-      totalCents: 5136,
+      totalCents: 13036,
     });
     expect(coverGeometry(p).spineMm).toBe(5.9);
-    expect(productionSchema.safeParse({ ...p, pages: 224 }).success).toBe(
-      false
-    );
     expect(
-      productionSchema.safeParse({ ...p, format: "125x190" }).success
+      productionSchema.safeParse({
+        ...p,
+        publication: false,
+        ownCopies: undefined,
+      }).success
     ).toBe(false);
   });
   it("separates publication, own copies and layout; no postage is charged without copies", () => {
@@ -124,8 +134,74 @@ describe("POD quotation and 79-euro publication", () => {
       { ...p, ownCopies: 1 },
       { format: "125x190", pages: 128 }
     );
-    expect(changed.ownCopies).toBe(0);
+    expect(changed.ownCopies).toBe(1);
     expect(productionSchema.parse(changed)).toEqual(changed);
+  });
+  it("prices every existing specification at 40 euros per small-run copy and enforces the service boundary", () => {
+    for (const row of SOFTCOVER_PRICING) {
+      const base = {
+        format: row.format,
+        paper: row.paper,
+        pages: row.pages,
+        quantity: 1,
+        interior: "ready" as const,
+        publication: true,
+      };
+      expect(copyQuantitiesFor(base)).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 50, 100, 200,
+      ]);
+      for (let ownCopies = 1; ownCopies <= 10; ownCopies++) {
+        const p = { ...base, ownCopies };
+        expect(productionSchema.safeParse(p).success).toBe(true);
+        expect(printQuote(p)).toMatchObject({
+          printCents: ownCopies * 4000,
+          deliveryCents: 5000,
+          totalCents: 7900 + ownCopies * 4000 + 5000,
+        });
+        expect(
+          productionSchema.safeParse({
+            ...base,
+            publication: false,
+            quantity: ownCopies,
+          }).success
+        ).toBe(false);
+      }
+      expect(printQuote({ ...base, ownCopies: 0 })!.totalCents).toBe(7900);
+      for (const quantity of [25, 50, 100, 200]) {
+        const ordinary = { ...base, publication: false, quantity };
+        expect(printQuote({ ...base, ownCopies: quantity })!.totalCents).toBe(
+          printQuote(ordinary)!.totalCents! + 7900
+        );
+      }
+    }
+  });
+  it("hides unavailable print quantities and preserves PDF page bands on service changes", () => {
+    const p = {
+      ...createProject().production,
+      publication: false,
+      pages: 400,
+      quantity: 25,
+    };
+    const html = renderToStaticMarkup(
+      createElement(CoverProduction, { production: p, onChange: () => {} })
+    );
+    const selector = html.match(
+      /<select aria-label="Painosmäärä"[^>]*>(.*?)<\/select>/
+    )![1];
+    expect(
+      [...selector.matchAll(/<option[^>]*>(.*?)<\/option>/g)].map(m => m[1])
+    ).toEqual(["25", "50", "100", "200"]);
+    expect(selector).not.toContain("disabled");
+    expect(html).toContain('role="radiogroup"');
+    expect(pricedPdfPages(399, { ...p, publication: true })).toBe(400);
+    expect(pricedPdfPages(500, { ...p, publication: true })).toBe(500);
+    expect(() => pricedPdfPages(501, { ...p, publication: true })).toThrow();
+    const switched = normalizeProduction(
+      { ...p, publication: true, pages: 100, quantity: 1, ownCopies: 2 },
+      { publication: false, ownCopies: 0, quantity: 25 }
+    );
+    expect(switched.pages).toBe(128);
+    expect(productionSchema.safeParse(switched).success).toBe(true);
   });
   it("renders a priced, crawlable service page with the actual order link and VAT-inclusive total", () => {
     const page = renderPage("/julkaise-oma-kirja")!;

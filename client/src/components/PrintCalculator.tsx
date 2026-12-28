@@ -7,10 +7,10 @@ import { useState, useMemo } from "react";
 import { useLang } from "@/contexts/LanguageContext";
 import { Link } from "wouter";
 import { ArrowRight, Calculator, AlertCircle, BookOpen } from "lucide-react";
-import { SOFTCOVER_PRICING, QUANTITIES } from "@/lib/pricingData";
+import { SOFTCOVER_PRICING } from "@/lib/pricingData";
 import { usePricingClock } from "@/lib/usePricingClock";
 import { pocketOfferActive } from "@shared/pocket-offer";
-import { printQuote } from "@shared/print-production";
+import { printQuote, PRINT_RUN_CHOICES } from "@shared/print-production";
 
 // Paperin nimet suomeksi
 const PAPER_LABELS: Record<string, string> = {
@@ -75,7 +75,7 @@ export default function PrintCalculator() {
       d => d.format === format && d.paper === paper && d.pages === Number(pages)
     );
     if (!entry) return [];
-    return QUANTITIES.filter(
+    return PRINT_RUN_CHOICES.filter(
       q => (entry.prices as Record<string, number>)[String(q)] != null
     );
   }, [format, paper, pages]);

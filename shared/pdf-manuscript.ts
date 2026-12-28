@@ -3,18 +3,20 @@ import { pagesFor, type Production } from "./print-production";
 
 export function pricedPdfPages(
   count: number,
-  production: Pick<Production, "format" | "paper">
+  production: Pick<Production, "format" | "paper" | "publication">
 ) {
-  const pages = pagesFor(production.format, production.paper).find(
-    p => p >= count
-  );
+  const pages = pagesFor(
+    production.format,
+    production.paper,
+    production.publication
+  ).find(p => p >= count);
   if (!Number.isSafeInteger(count) || count < 1 || !pages)
     throw Error("PDF:n sivumäärä ylittää hinnaston. Pyydä meiltä tarjous.");
   return pages;
 }
 export async function inspectPdf(
   bytes: Uint8Array,
-  production: Pick<Production, "format" | "paper">,
+  production: Pick<Production, "format" | "paper" | "publication">,
   pad = false
 ) {
   const doc = await PDFDocument.load(bytes, {

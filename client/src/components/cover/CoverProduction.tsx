@@ -49,27 +49,46 @@ export default function CoverProduction({
         </strong>
       </div>
       <fieldset disabled={disabled} className="cover-production-inputs">
-        <label>
-          Palvelu
-          <select
-            aria-label="Palvelu"
-            value={p.publication ? "publication" : "print"}
-            onChange={e =>
-              patch({
-                publication: e.target.value === "publication",
-                ownCopies: 0,
-                ownCopyRequested: false,
-                ebookRequested: false,
-                quantity: e.target.value === "publication" ? 1 : 25,
-              })
-            }
-          >
-            <option value="print">Painatus omaan käyttöön</option>
-            <option value="publication">
-              Julkaisu kirjakauppoihin 79 € + mahdolliset omat kirjat
-            </option>
-          </select>
-        </label>
+        <div
+          className="cover-service-choices"
+          role="radiogroup"
+          aria-label="Palvelu"
+        >
+          {[false, true].map(publication => (
+            <label
+              key={String(publication)}
+              className={!!p.publication === publication ? "is-selected" : ""}
+            >
+              <input
+                type="radio"
+                name="cover-service"
+                value={publication ? "publication" : "print"}
+                checked={!!p.publication === publication}
+                onChange={() =>
+                  patch({
+                    publication,
+                    ownCopies: 0,
+                    ownCopyRequested: false,
+                    ebookRequested: false,
+                    quantity: publication ? 1 : 25,
+                  })
+                }
+              />
+              <span>
+                <strong>
+                  {publication
+                    ? "Julkaise kirja kirjakauppoihin – 79 €"
+                    : "Painata oma kirja"}
+                </strong>
+                <small>
+                  {publication
+                    ? "Julkaisu ilman omia kirjoja tai 1–10, 25, 50, 100 tai 200 omaa kirjaa."
+                    : "25, 50, 100 tai 200 kirjaa omaan käyttöön, ilman kirjakauppajulkaisua."}
+                </small>
+              </span>
+            </label>
+          ))}
+        </div>
         <label>
           Kirjan koko
           <select
@@ -107,7 +126,7 @@ export default function CoverProduction({
             value={p.pages}
             onChange={e => patch({ pages: Number(e.target.value) })}
           >
-            {pagesFor(p.format, p.paper).map(x => (
+            {pagesFor(p.format, p.paper, p.publication).map(x => (
               <option key={x} value={x}>
                 {x} sivua{x === 32 ? " (niittisidottu)" : ""}
               </option>
@@ -128,23 +147,12 @@ export default function CoverProduction({
             }
           >
             {p.publication && <option value="0">0</option>}
-            {!p.publication && !PRINT_RUN_CHOICES.includes(p.quantity) && (
-              <option value={p.quantity} hidden>
-                {p.quantity}
-              </option>
-            )}
-            {PRINT_RUN_CHOICES.map(x => (
-              <option key={x} value={x} disabled={!availableCopies.includes(x)}>
+            {(p.publication ? availableCopies : PRINT_RUN_CHOICES).map(x => (
+              <option key={x} value={x}>
                 {x}
               </option>
             ))}
           </select>
-          {availableCopies.length < PRINT_RUN_CHOICES.length && (
-            <small>
-              Harmaana näkyville määrille ei ole hintaa tällä koolla, paperilla
-              ja sivumäärällä.
-            </small>
-          )}
         </label>
         <label className="cover-interior-choice">
           Sisäsivujen taitto

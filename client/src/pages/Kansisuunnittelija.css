@@ -1040,6 +1040,55 @@
 .cover-production-inputs .cover-interior-choice {
   grid-column: span 2;
 }
+.cover-service-choices {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.cover-production-inputs .cover-service-choices label {
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid #d9d4c9;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.cover-production-inputs .cover-service-choices label.is-selected {
+  border-color: #242424;
+  background: #242424;
+  color: #fff;
+}
+.cover-service-choices input {
+  appearance: none;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #777;
+  border-radius: 50%;
+  background: #fff;
+  margin-top: 3px;
+  cursor: pointer;
+}
+.cover-service-choices input:checked {
+  border-color: #fff;
+  background: #fa6518;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.cover-service-choices input:focus-visible {
+  outline: 3px solid #fa6518;
+  outline-offset: 3px;
+}
+.cover-service-choices strong {
+  display: block;
+  font-size: 15px;
+}
+.cover-service-choices small {
+  display: block;
+  font-weight: 400;
+  margin-top: 6px;
+}
 .cover-dimensions {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
