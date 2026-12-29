@@ -1184,6 +1184,82 @@
   line-height: 1.8;
   display: block;
 }
+.cover-required-help {
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 14px;
+}
+.cover-order-steps {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid #dfd5c8;
+  border-left: 4px solid #f46521;
+  border-radius: 8px;
+  background: #fffaf2;
+  font-size: 14px;
+}
+.cover-order-steps ol,
+.cover-order-missing ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.cover-order-steps a,
+.cover-order-steps button,
+.cover-order-missing button {
+  text-align: left;
+  text-decoration: underline;
+  line-height: 1.6;
+}
+.cover-order-file h3,
+.cover-order-fields-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+.cover-order-file > p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0 14px;
+}
+.cover-order-file .cover-primary {
+  margin-bottom: 12px;
+}
+.cover-order-fields-title {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+}
+.cover-field-error {
+  display: block;
+  color: #a12e1a;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 7px;
+  font-weight: 600;
+}
+.cover-file-status {
+  font-weight: 600;
+}
+.cover-order-file.has-error,
+.cover-order-inputs input[aria-invalid="true"] {
+  border: 2px solid #b73820;
+}
+.cover-order-missing {
+  border: 1px solid #b73820;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.cover-order-missing p {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+#kannen-muokkaus,
+#cover-production-title,
+[id^="tilaus-"] {
+  scroll-margin-top: 180px;
+}
 .cover-order-check {
   display: flex;
   align-items: flex-start;

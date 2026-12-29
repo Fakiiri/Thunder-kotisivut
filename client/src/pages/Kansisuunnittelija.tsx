@@ -666,7 +666,11 @@ export default function Kansisuunnittelija() {
           </div>
         )}
         <div className="cover-editor-grid">
-          <aside className="cover-sidebar" aria-label="Kannen muokkaus">
+          <aside
+            id="kannen-muokkaus"
+            className="cover-sidebar"
+            aria-label="Kannen muokkaus"
+          >
             <div
               className="cover-tabs"
               role="tablist"
@@ -750,6 +754,11 @@ export default function Kansisuunnittelija() {
                   <>
                     <p className="cover-panel-kicker">02 / SINUN SANASI</p>
                     <h2>Nimi, tekijä ja tarina.</h2>
+                    <p className="cover-required-help">
+                      Kirjan nimi ja tekijän nimi ovat pakollisia (*).
+                      Alaotsikko, takakansiteksti ja selkäteksti ovat
+                      vapaaehtoisia. Tarkista myös mahdollinen oma kansikuva.
+                    </p>
                     <div className="cover-text-select">
                       {keys.map(k => (
                         <button
@@ -763,12 +772,15 @@ export default function Kansisuunnittelija() {
                           }}
                         >
                           {textLabels[k]}
+                          {(k === "title" || k === "author") && " *"}
                         </button>
                       ))}
                     </div>
                     <label className="cover-field">
                       <span>
                         {textLabels[selected]}
+                        {(selected === "title" || selected === "author") &&
+                          " *"}
                         {selected === "subtitle" && (
                           <small>Vapaaehtoinen</small>
                         )}
@@ -1134,6 +1146,10 @@ export default function Kansisuunnittelija() {
       {import.meta.env.DEV || directOrderAvailable ? (
         <DirectCoverOrder
           project={p}
+          onEditCover={() => {
+            setTab("texts");
+            setSelected(!p.title.trim() ? "title" : "author");
+          }}
           enabled={
             directOrderAvailable &&
             (!p.production.publication || publicationAvailable)

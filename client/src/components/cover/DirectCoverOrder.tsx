@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from "react";
+import { Upload } from "lucide-react";
 import {
   inspectManuscript,
   orderCustomerSchema,
@@ -17,6 +18,7 @@ import {
 } from "@shared/page-settlement";
 import type { CoverProject } from "@/lib/cover/model";
 import { readPdfPages, type PdfPageInfo } from "@/lib/cover/inspect-pdf";
+import { customerErrors, orderIssues } from "@/lib/cover/order-guidance";
 
 const productionKey = (p: Production) =>
   JSON.stringify([p.format, p.paper, p.pages, p.interior]);
@@ -24,11 +26,13 @@ export default function DirectCoverOrder({
   project,
   onProduction,
   onPdfLock,
+  onEditCover,
   enabled = false,
 }: {
   project: CoverProject;
   onProduction: (p: Production) => void;
   onPdfLock: (pages: number | null) => void;
+  onEditCover?: () => void;
   enabled?: boolean;
 }) {
   const p = project.production,
@@ -52,6 +56,22 @@ export default function DirectCoverOrder({
     [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false),
     [website, setWebsite] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [fileError, setFileError] = useState("");
+  const [touched, setTouched] = useState<
+    Partial<Record<keyof OrderCustomer, boolean>>
+  >({});
+  const summary = useRef<HTMLDivElement>(null);
+  const orderError = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) {
+      orderError.current?.focus();
+      orderError.current?.scrollIntoView({
+        block: "center",
+        behavior: "smooth",
+      });
+    }
+  }, [error]);
   useEffect(() => {
     setAccepted(false);
   }, [p.publication]);
@@ -64,6 +84,28 @@ export default function DirectCoverOrder({
     (kind === "docx"
       ? p.interior === "layout"
       : verifiedKey === productionKey(p));
+  const fields = customerErrors(customer);
+  const issues = orderIssues({
+    customer,
+    fileReady: validFile,
+    checking,
+    hasFile: !!file,
+    accepted,
+    title: project.title,
+    author: project.author,
+  });
+  function goTo(id: string) {
+    if (id === "kannen-muokkaus") onEditCover?.();
+    requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      target?.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLButtonElement
+      )
+        target.focus({ preventScroll: true });
+    });
+  }
   async function choose(next?: File) {
     const version = ++selectVersion.current;
     setFile(null);
@@ -71,6 +113,7 @@ export default function DirectCoverOrder({
     setKind(null);
     setVerifiedKey("");
     setError("");
+    setFileError("");
     setAccepted(false);
     onPdfLock(null);
     if (!next) return;
@@ -108,7 +151,9 @@ export default function DirectCoverOrder({
       onPdfLock(info?.billedPages ?? null);
     } catch (e) {
       if (version === selectVersion.current)
-        setError(e instanceof Error ? e.message : "Tiedostoa ei voitu lukea.");
+        setFileError(
+          e instanceof Error ? e.message : "Tiedostoa ei voitu lukea."
+        );
     } finally {
       if (version === selectVersion.current) setChecking(false);
       if (input.current) input.current.value = "";
@@ -118,6 +163,17 @@ export default function DirectCoverOrder({
     e.preventDefault();
     if (working.current) return;
     setError("");
+    setSubmitted(true);
+    if (issues.length) {
+      requestAnimationFrame(() => {
+        summary.current?.focus();
+        summary.current?.scrollIntoView({
+          block: "center",
+          behavior: "smooth",
+        });
+      });
+      return;
+    }
     if (!enabled) {
       setError(
         "Tämä on paikallinen esikatselu. Aineistoa ei lähetetä eikä maksua avata."
@@ -227,26 +283,110 @@ export default function DirectCoverOrder({
           Liitä käsikirjoitus, täytä toimitustiedot ja jatka maksamaan. Kansi
           tallentuu tilaukseen automaattisesti.
         </p>
+        <p className="cover-required-help">
+          Täytä kaikki pakolliset kohdat ennen maksamista. Pakolliset kohdat on
+          merkitty tähdellä (*). Puhelin ja kannen lisätekstit ovat
+          vapaaehtoisia.
+        </p>
       </div>
       <div className="cover-order-grid">
-        <form
-          onSubmit={submit}
-          className="manus-no-record"
-          onInvalidCapture={event => {
-            const first =
-              event.currentTarget.querySelector<HTMLInputElement>(
-                "input:invalid"
-              );
-            if (event.target === first) {
-              setError(
-                "Täytä korostettu kenttä. Sivusto näyttää ensimmäisen puuttuvan tiedon."
-              );
-              requestAnimationFrame(() =>
-                first?.scrollIntoView({ block: "center", behavior: "smooth" })
-              );
-            }
-          }}
-        >
+        <form onSubmit={submit} className="manus-no-record" noValidate>
+          <div className="cover-order-steps" aria-label="Tilauksen vaiheet">
+            <strong>Ennen maksamista</strong>
+            <ol>
+              <li>
+                <a href="#cover-production-title">
+                  1. Tarkista kirjan koko, paperi, sivumäärä ja tilausmäärä
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="cover-text-link"
+                  onClick={() => goTo("kannen-muokkaus")}
+                >
+                  2. Tarkista kannen tekstit ja kuva
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="cover-text-link"
+                  onClick={() => goTo("tilaus-kasikirjoitus")}
+                >
+                  3. Liitä kirjan sisäsivut *{" "}
+                  {validFile
+                    ? "— liitetty"
+                    : "— tiedosto puuttuu tai odottaa tarkistusta"}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="cover-text-link"
+                  onClick={() => goTo("tilaus-name")}
+                >
+                  4. Täytä yhteys- ja toimitustiedot *{" "}
+                  {Object.keys(fields).length
+                    ? "— tarkista tiedot"
+                    : "— täytetty"}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="cover-text-link"
+                  onClick={() => goTo("tilaus-hyvaksynta")}
+                >
+                  5. Hyväksy tilauksen ehdot *{" "}
+                  {accepted ? "— hyväksytty" : "— hyväksyntä puuttuu"}
+                </button>
+              </li>
+            </ol>
+          </div>
+          {submitted && issues.length > 0 && (
+            <div
+              ref={summary}
+              tabIndex={-1}
+              role="alert"
+              className="cover-order-error cover-order-missing"
+            >
+              <strong>Täydennä nämä kohdat ennen maksamista:</strong>
+              <ul>
+                {issues.map(issue => (
+                  <li key={issue.id}>
+                    <button
+                      type="button"
+                      className="cover-text-link"
+                      onClick={() => goTo(issue.id)}
+                    >
+                      {issue.message}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p>Tietoja ei ole lähetetty eikä maksua avattu.</p>
+            </div>
+          )}
+          {error && (
+            <div
+              ref={orderError}
+              tabIndex={-1}
+              role="alert"
+              className="cover-order-error"
+            >
+              <p>{error}</p>
+              {error.startsWith("Kannen") && (
+                <button
+                  type="button"
+                  className="cover-text-link"
+                  onClick={() => goTo("kannen-muokkaus")}
+                >
+                  Siirry korjaamaan kantta →
+                </button>
+              )}
+            </div>
+          )}
           {p.publication && (
             <p>
               Tilaat julkaisupalvelun 79 eurolla. Omat kappaleet, toimitus ja
@@ -257,15 +397,37 @@ export default function DirectCoverOrder({
             </p>
           )}
           <fieldset disabled={busy} className="cover-order-fields">
-            <label className="cover-order-file">
-              Käsikirjoitus: PDF tai Word (.docx)
+            <div
+              className={`cover-order-file${fileError || (submitted && !validFile) ? " has-error" : ""}`}
+            >
+              <h3>Liitä kirjan sisäsivut *</h3>
+              <p>
+                Valitse käsikirjoitus omalta laitteeltasi. Pelkkä kansi ei riitä
+                tilaukseen.
+              </p>
+              <button
+                id="tilaus-kasikirjoitus"
+                type="button"
+                className="cover-primary"
+                onClick={() => input.current?.click()}
+                aria-describedby="tilaus-tiedosto-ohje tilaus-tiedosto-tila"
+                aria-invalid={!!fileError || (submitted && !validFile)}
+              >
+                <Upload size={19} aria-hidden="true" />
+                {file
+                  ? "Vaihda PDF- tai Word-tiedosto"
+                  : "Valitse PDF- tai Word-tiedosto"}
+              </button>
               <input
                 ref={input}
                 type="file"
                 accept=".pdf,.docx"
+                aria-label="Kirjan sisäsivut, PDF tai Word, pakollinen"
+                hidden
+                style={{ display: "none" }}
                 onChange={e => void choose(e.target.files?.[0])}
               />
-              <small>
+              <small id="tilaus-tiedosto-ohje">
                 Yksi tiedosto, enintään 8 Mt. PDF:n sivut lasketaan
                 automaattisesti. Word-aineistoon lisätään sisäsivujen taitto{" "}
                 {formatMoney(
@@ -273,7 +435,25 @@ export default function DirectCoverOrder({
                 )}{" "}
                 (sis. alv).
               </small>
-            </label>
+              <p
+                id="tilaus-tiedosto-tila"
+                className={
+                  fileError || (submitted && !validFile)
+                    ? "cover-field-error"
+                    : "cover-file-status"
+                }
+                aria-live="polite"
+              >
+                {fileError ||
+                  (checking
+                    ? "Tiedostoa tarkistetaan…"
+                    : validFile
+                      ? `Liitetty: ${file!.name}`
+                      : file
+                        ? "Tiedot muuttuivat. Liitä tiedosto uudelleen."
+                        : "Käsikirjoitusta ei ole vielä liitetty. Valitse tiedosto yllä olevasta painikkeesta.")}
+              </p>
+            </div>
             <p className="text-sm">
               <a
                 href="/oppaat/kirjan-taitto-wordissa"
@@ -322,6 +502,9 @@ export default function DirectCoverOrder({
               </p>
             )}
             <div className="cover-order-inputs">
+              <h3 className="cover-order-fields-title">
+                Yhteys- ja toimitustiedot *
+              </h3>
               {(
                 [
                   ["name", "Nimi", "text"],
@@ -334,11 +517,20 @@ export default function DirectCoverOrder({
               ).map(([key, label, type]) => (
                 <label key={key}>
                   {label}
+                  {key !== "phone" && " *"}
                   <input
+                    id={`tilaus-${key}`}
                     type={type}
                     name={key}
                     value={customer[key]}
                     required={key !== "phone"}
+                    aria-invalid={(submitted || touched[key]) && !!fields[key]}
+                    aria-describedby={
+                      (submitted || touched[key]) && fields[key]
+                        ? `tilaus-${key}-virhe`
+                        : undefined
+                    }
+                    onBlur={() => setTouched(t => ({ ...t, [key]: true }))}
                     maxLength={
                       key === "postal" ? 5 : key === "email" ? 200 : 100
                     }
@@ -358,6 +550,14 @@ export default function DirectCoverOrder({
                       setCustomer(c => ({ ...c, [key]: e.target.value }))
                     }
                   />
+                  {(submitted || touched[key]) && fields[key] && (
+                    <small
+                      id={`tilaus-${key}-virhe`}
+                      className="cover-field-error"
+                    >
+                      {fields[key]}
+                    </small>
+                  )}
                 </label>
               ))}
             </div>
@@ -398,12 +598,19 @@ export default function DirectCoverOrder({
             <p>{MANUAL_REVIEW_NOTICE}</p>
             <label className="cover-order-check">
               <input
+                id="tilaus-hyvaksynta"
                 type="checkbox"
                 required
+                aria-invalid={submitted && !accepted}
+                aria-describedby={
+                  submitted && !accepted ? "tilaus-hyvaksynta-virhe" : undefined
+                }
                 checked={accepted}
                 onChange={e => setAccepted(e.target.checked)}
               />
               <span>
+                <strong>Tilauksen hyväksyntä *</strong>
+                <br />
                 Minulla on oikeus toimittaa aineisto. Hyväksyn yllä näkyvän
                 hintaehdon ja tietojeni sekä aineiston toimittamisen Thunder
                 Kustannukselle tilauksen toteuttamiseksi. Vastaan toimittamani
@@ -424,6 +631,11 @@ export default function DirectCoverOrder({
                 </a>
               </span>
             </label>
+            {submitted && !accepted && (
+              <p id="tilaus-hyvaksynta-virhe" className="cover-field-error">
+                Hyväksy tilauksen ehdot valintaruudusta ennen maksamista.
+              </p>
+            )}
             <button
               type="submit"
               className="cover-primary"
@@ -443,11 +655,6 @@ export default function DirectCoverOrder({
               </p>
             )}
           </fieldset>
-          {error && (
-            <p role="alert" className="cover-order-error">
-              {error}
-            </p>
-          )}
           <p className="cover-help">
             Sähköpostia käytetään tilauksen hoitamiseen. Markkinointiviestejä ei
             tilata tällä lomakkeella. Aineisto säilytetään suojatusti 30 päivää
