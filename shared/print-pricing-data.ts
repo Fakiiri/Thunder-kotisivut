@@ -2496,6 +2496,6 @@ export const SOFTCOVER_PRICING = [
     })
   ),
   ...SOURCE_SOFTCOVER_PRICING,
-];
+].filter(row => !(row.pages === 500 && row.paper === "120g Standard"));
 
 export const QUANTITIES = [25, 50, 75, 100, 125, 150, 175, 200];

@@ -111,7 +111,7 @@ export default function CoverProduction({
             value={p.paper}
             onChange={e => patch({ paper: e.target.value })}
           >
-            {papersFor(p.format).map(x => (
+            {papersFor(p.format, p.pages).map(x => (
               <option key={x} value={x}>
                 {x.replace("g Standard", " g/m²")}
               </option>

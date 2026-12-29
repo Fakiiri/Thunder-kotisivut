@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { podPrice } from "../../shared/pod-pricing";
+import {
+  podPrice,
+  singleCopyPriceCents,
+  smallRunSurchargeCents,
+} from "../../shared/pod-pricing";
 import {
   printQuote,
   productionSchema,
   coverGeometry,
   normalizeProduction,
   copyQuantitiesFor,
+  papersFor,
+  pagesFor,
 } from "../../shared/print-production";
 import { SOFTCOVER_PRICING } from "../../shared/print-pricing-data";
 import { pricedPdfPages } from "../../shared/pdf-manuscript";
@@ -137,7 +143,7 @@ describe("POD quotation and 79-euro publication", () => {
     expect(changed.ownCopies).toBe(1);
     expect(productionSchema.parse(changed)).toEqual(changed);
   });
-  it("prices every existing specification at 40 euros per small-run copy and enforces the service boundary", () => {
+  it("uses the approved one-copy table, preserves multi-copy prices and enforces the service boundary", () => {
     for (const row of SOFTCOVER_PRICING) {
       const base = {
         format: row.format,
@@ -153,10 +159,15 @@ describe("POD quotation and 79-euro publication", () => {
       for (let ownCopies = 1; ownCopies <= 10; ownCopies++) {
         const p = { ...base, ownCopies };
         expect(productionSchema.safeParse(p).success).toBe(true);
+        const printing =
+          ownCopies === 1
+            ? singleCopyPriceCents(p)
+            : ownCopies * (4000 + smallRunSurchargeCents(p));
+        const delivery = ownCopies === 1 ? 3246 : 5000;
         expect(printQuote(p)).toMatchObject({
-          printCents: ownCopies * 4000,
-          deliveryCents: 5000,
-          totalCents: 7900 + ownCopies * 4000 + 5000,
+          printCents: printing,
+          deliveryCents: delivery,
+          totalCents: 7900 + printing + delivery,
         });
         expect(
           productionSchema.safeParse({
@@ -174,6 +185,86 @@ describe("POD quotation and 79-euro publication", () => {
         );
       }
     }
+  });
+  it("matches all approved format endpoints, linear page prices, surcharges and 500-page paper restrictions", () => {
+    const anchors = [
+      ["125x190", 2050],
+      ["128x210", 2137],
+      ["135x215", 2137],
+      ["148x210", 2242],
+      ["170x240", 3428],
+      ["210x297", 3578],
+    ] as const;
+    for (const [format, end] of anchors) {
+      for (const paper of ["80g Standard", "100g Standard", "120g Standard"]) {
+        for (const pages of [64, 96, 128, 160, 192, 224, 256, 320, 400, 500]) {
+          const p = {
+            format,
+            paper,
+            pages,
+            publication: true,
+            quantity: 1,
+            ownCopies: 1,
+            interior: "ready" as const,
+          };
+          if (pages === 500 && paper === "120g Standard") {
+            expect(productionSchema.safeParse(p).success).toBe(false);
+            expect(
+              productionSchema.safeParse({
+                ...p,
+                publication: false,
+                ownCopies: undefined,
+                quantity: 25,
+              }).success
+            ).toBe(false);
+            continue;
+          }
+          const expected =
+            pages === 500
+              ? end + 500
+              : Math.round(
+                  1890 + (Math.max(0, pages - 100) / 300) * (end - 1890)
+                ) + (paper === "120g Standard" ? 300 : 0);
+          expect(singleCopyPriceCents(p)).toBe(expected);
+          expect(printQuote(p)!.printCents).toBe(expected);
+          expect(printQuote(p)!.totalCents).toBe(7900 + expected + 3246);
+        }
+      }
+      expect(papersFor(format, 500)).not.toContain("120g Standard");
+      expect(pagesFor(format, "120g Standard", true)).not.toContain(500);
+    }
+    expect(
+      singleCopyPriceCents({
+        format: "148x210",
+        pages: 400,
+        paper: "120g Standard",
+      })
+    ).toBe(2542);
+    expect(
+      singleCopyPriceCents({
+        format: "210x297",
+        pages: 500,
+        paper: "100g Standard",
+      })
+    ).toBe(4078);
+    expect(
+      singleCopyPriceCents({
+        format: "148x210",
+        pages: 256,
+        paper: "80g Standard",
+      })
+    ).toBe(2073);
+    expect(
+      printQuote({
+        format: "148x210",
+        pages: 100,
+        paper: "80g Standard",
+        quantity: 1,
+        publication: true,
+        ownCopies: 10,
+        interior: "ready",
+      })!.totalCents
+    ).toBe(21944);
   });
   it("hides unavailable print quantities and preserves PDF page bands on service changes", () => {
     const p = {
