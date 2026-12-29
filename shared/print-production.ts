@@ -1,7 +1,15 @@
 import { z } from "zod";
 import { SOFTCOVER_PRICING, QUANTITIES } from "./print-pricing-data";
 import { pocketOfferActive } from "./pocket-offer";
-import { POD_ENTRY, POD_QUANTITIES, isPodSpec, podPrice } from "./pod-pricing";
+import {
+  POD_ENTRY,
+  POD_QUANTITIES,
+  isPodSpec,
+  podPrice,
+  singleCopyPriceCents,
+  smallRunSurchargeCents,
+  SINGLE_COPY_DELIVERY_CENTS,
+} from "./pod-pricing";
 export const BLEED_MM = 5;
 export const SAFE_MM = 5;
 export const LAYOUT_CENTS = 21700;
@@ -13,8 +21,8 @@ export function layoutPriceCents(format: string) {
 export const DELIVERY_CENTS = 5000;
 export const PUBLICATION_SERVICE_CENTS = 7900;
 export const PRINT_RUN_CHOICES = [25, 50, 100, 200];
-// Temporary VAT-inclusive retail price authorised while supplier quotes are pending.
-export const TEMPORARY_SMALL_RUN_UNIT_CENTS = 4000;
+// Existing 2–10-copy pricing awaits a separate quantity-price decision.
+const SMALL_RUN_MULTICOPY_UNIT_CENTS = 4000;
 export const productionSchema = z
   .object({
     format: z.string().max(20),
@@ -52,10 +60,13 @@ export const DEFAULT_PRODUCTION: Production = {
 export const FORMATS = Array.from(
   new Set(SOFTCOVER_PRICING.map(x => x.format))
 );
-export function papersFor(format: string) {
+export function papersFor(format: string, pages?: number) {
   return Array.from(
     new Set(
-      SOFTCOVER_PRICING.filter(x => x.format === format).map(x => x.paper)
+      SOFTCOVER_PRICING.filter(
+        x =>
+          x.format === format && (pages !== 500 || x.paper !== "120g Standard")
+      ).map(x => x.paper)
     )
   );
 }
@@ -178,17 +189,31 @@ function physicalQuote(
   now: number
 ) {
   if (POD_QUANTITIES.includes(p.quantity)) {
-    const pod = isPodSpec(p)
-      ? podPrice(p.quantity)
-      : {
-          unitCents: TEMPORARY_SMALL_RUN_UNIT_CENTS,
-          printCents: TEMPORARY_SMALL_RUN_UNIT_CENTS * p.quantity,
-          deliveryCents,
-          totalCents:
-            deliveryCents === null
-              ? null
-              : TEMPORARY_SMALL_RUN_UNIT_CENTS * p.quantity + deliveryCents,
-        };
+    const pod =
+      p.quantity === 1
+        ? {
+            unitCents: singleCopyPriceCents(p),
+            printCents: singleCopyPriceCents(p),
+            deliveryCents: SINGLE_COPY_DELIVERY_CENTS,
+            totalCents: singleCopyPriceCents(p) + SINGLE_COPY_DELIVERY_CENTS,
+          }
+        : isPodSpec(p)
+          ? podPrice(p.quantity)
+          : {
+              unitCents:
+                SMALL_RUN_MULTICOPY_UNIT_CENTS + smallRunSurchargeCents(p),
+              printCents:
+                (SMALL_RUN_MULTICOPY_UNIT_CENTS + smallRunSurchargeCents(p)) *
+                p.quantity,
+              deliveryCents,
+              totalCents:
+                deliveryCents === null
+                  ? null
+                  : (SMALL_RUN_MULTICOPY_UNIT_CENTS +
+                      smallRunSurchargeCents(p)) *
+                      p.quantity +
+                    deliveryCents,
+            };
     const layoutCents =
       p.interior === "layout" ? layoutPriceCents(p.format) : 0;
     return {
@@ -262,8 +287,8 @@ export function normalizeProduction(
 ): Production {
   const next = { ...p, ...patch };
   if (!FORMATS.includes(next.format)) next.format = DEFAULT_PRODUCTION.format;
-  if (!papersFor(next.format).includes(next.paper))
-    next.paper = papersFor(next.format)[0];
+  if (!papersFor(next.format, next.pages).includes(next.paper))
+    next.paper = papersFor(next.format, next.pages)[0];
   const pageChoices = pagesFor(next.format, next.paper, next.publication);
   if (!pageChoices.includes(next.pages))
     next.pages =
