@@ -2487,7 +2487,7 @@ const SOURCE_SOFTCOVER_PRICING = [
 
 // Pocket format approved to use exactly the 128 x 210 price and spine table.
 // Keep the actual trim size distinct throughout design, PDF validation and checkout.
-export const SOFTCOVER_PRICING = [
+const PRICING_WITH_POCKET = [
   ...SOURCE_SOFTCOVER_PRICING.filter(row => row.format === "128x210").map(
     row => ({
       ...row,
@@ -2497,5 +2497,19 @@ export const SOFTCOVER_PRICING = [
   ),
   ...SOURCE_SOFTCOVER_PRICING,
 ].filter(row => !(row.pages === 500 && row.paper === "120g Standard"));
+
+// 100 pages is available for every size and paper. Bulk orders retain the
+// existing next (128-page) price band; spine is interpolated from quoted
+// 96/128-page dimensions for the same paper, subject to prepress review.
+const HUNDRED_PAGE_PRICING = PRICING_WITH_POCKET.filter(row => row.pages === 96).map(lower => {
+  const upper = PRICING_WITH_POCKET.find(row => row.format === lower.format && row.paper === lower.paper && row.pages === 128)!;
+  return {
+    ...upper,
+    pages: 100,
+    spine_mm: Math.round((lower.spine_mm + (upper.spine_mm - lower.spine_mm) * 4 / 32) * 100) / 100,
+    prices: {...upper.prices},
+  };
+});
+export const SOFTCOVER_PRICING = [...PRICING_WITH_POCKET, ...HUNDRED_PAGE_PRICING];
 
 export const QUANTITIES = [25, 50, 75, 100, 125, 150, 175, 200];

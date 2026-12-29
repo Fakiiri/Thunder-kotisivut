@@ -62,6 +62,25 @@ export function podPrice(quantity: number) {
     totalCents: printCents + deliveryCents,
   };
 }
+// Scale the approved A5 quantity schedule by the selected one-copy base price.
+// Paper and 500-page supplements stay per-copy and are not discounted.
+export function smallRunPrice(
+  p: { format: string; paper: string; pages: number },
+  quantity: number
+) {
+  const reference = podPrice(quantity);
+  const surcharge = smallRunSurchargeCents(p);
+  const base = singleCopyPriceCents(p) - surcharge;
+  const printCents =
+    Math.round((base * reference.printCents) / 1890) + surcharge * quantity;
+  return {
+    quantity,
+    printCents,
+    unitCents: printCents / quantity,
+    deliveryCents: reference.deliveryCents,
+    totalCents: printCents + reference.deliveryCents,
+  };
+}
 export function isPodSpec(p: { format: string; paper: string; pages: number }) {
   return (
     p.format === POD_FORMAT && p.paper === POD_PAPER && p.pages === POD_PAGES

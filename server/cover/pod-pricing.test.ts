@@ -143,7 +143,7 @@ describe("POD quotation and 79-euro publication", () => {
     expect(changed.ownCopies).toBe(1);
     expect(productionSchema.parse(changed)).toEqual(changed);
   });
-  it("uses the approved one-copy table, preserves multi-copy prices and enforces the service boundary", () => {
+  it("prices all selectable specifications using the approved quantity schedule and enforces the service boundary", () => {
     for (const row of SOFTCOVER_PRICING) {
       const base = {
         format: row.format,
@@ -159,11 +159,14 @@ describe("POD quotation and 79-euro publication", () => {
       for (let ownCopies = 1; ownCopies <= 10; ownCopies++) {
         const p = { ...base, ownCopies };
         expect(productionSchema.safeParse(p).success).toBe(true);
+        const reference = podPrice(ownCopies);
+        const extra = smallRunSurchargeCents(p);
         const printing =
-          ownCopies === 1
-            ? singleCopyPriceCents(p)
-            : ownCopies * (4000 + smallRunSurchargeCents(p));
-        const delivery = ownCopies === 1 ? 3246 : 5000;
+          Math.round(
+            ((singleCopyPriceCents(p) - extra) * reference.printCents) / 1890
+          ) +
+          extra * ownCopies;
+        const delivery = reference.deliveryCents;
         expect(printQuote(p)).toMatchObject({
           printCents: printing,
           deliveryCents: delivery,
@@ -291,8 +294,75 @@ describe("POD quotation and 79-euro publication", () => {
       { ...p, publication: true, pages: 100, quantity: 1, ownCopies: 2 },
       { publication: false, ownCopies: 0, quantity: 25 }
     );
-    expect(switched.pages).toBe(128);
+    expect(switched.pages).toBe(100);
     expect(productionSchema.safeParse(switched).success).toBe(true);
+  });
+  it("offers 100 pages in all 18 size-paper combinations, with real totals and the existing next bulk price band", () => {
+    const totals = [
+      1890, 3589, 5097, 6413, 7538, 8473, 9216, 9768, 10128, 10298,
+    ];
+    for (const format of [
+      "125x190",
+      "128x210",
+      "135x215",
+      "148x210",
+      "170x240",
+      "210x297",
+    ]) {
+      for (const paper of ["80g Standard", "100g Standard", "120g Standard"]) {
+        expect(pagesFor(format, paper, true)).toContain(100);
+        expect(pagesFor(format, paper, false)).toContain(100);
+        const p = {
+          format,
+          paper,
+          pages: 100,
+          quantity: 1,
+          publication: true,
+          ownCopies: 0,
+          interior: "ready" as const,
+        };
+        expect(pricedPdfPages(100, p)).toBe(100);
+        expect(coverGeometry(p).spineMm).toBeGreaterThan(0);
+        for (let q = 1; q <= 10; q++) {
+          const quote = printQuote({ ...p, ownCopies: q })!;
+          expect(quote.printCents).toBe(
+            totals[q - 1] + (paper === "120g Standard" ? 300 * q : 0)
+          );
+          expect(quote.totalCents).toBe(
+            7900 + quote.printCents + quote.deliveryCents!
+          );
+        }
+        for (const quantity of [25, 50, 100, 200]) {
+          const bulk = {
+            ...p,
+            quantity,
+            publication: false,
+            ownCopies: undefined,
+          };
+          expect(productionSchema.safeParse(bulk).success).toBe(true);
+          expect(
+            printQuote(bulk, 5000, Date.parse("2027-01-02"))!.printCents
+          ).toBe(
+            printQuote({ ...bulk, pages: 128 }, 5000, Date.parse("2027-01-02"))!
+              .printCents
+          );
+        }
+      }
+    }
+    const p = {
+      format: "210x297",
+      paper: "100g Standard",
+      pages: 400,
+      quantity: 1,
+      publication: true,
+      ownCopies: 10,
+      interior: "ready" as const,
+    };
+    expect(printQuote(p)!.printCents).toBe(19495);
+    expect(printQuote({ ...p, pages: 500 })!.printCents).toBe(24495);
+    expect(printQuote({ ...p, paper: "120g Standard" })!.printCents).toBe(
+      22495
+    );
   });
   it("renders a priced, crawlable service page with the actual order link and VAT-inclusive total", () => {
     const page = renderPage("/julkaise-oma-kirja")!;

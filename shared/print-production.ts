@@ -1,15 +1,7 @@
 import { z } from "zod";
 import { SOFTCOVER_PRICING, QUANTITIES } from "./print-pricing-data";
 import { pocketOfferActive } from "./pocket-offer";
-import {
-  POD_ENTRY,
-  POD_QUANTITIES,
-  isPodSpec,
-  podPrice,
-  singleCopyPriceCents,
-  smallRunSurchargeCents,
-  SINGLE_COPY_DELIVERY_CENTS,
-} from "./pod-pricing";
+import { POD_QUANTITIES, smallRunPrice } from "./pod-pricing";
 export const BLEED_MM = 5;
 export const SAFE_MM = 5;
 export const LAYOUT_CENTS = 21700;
@@ -21,8 +13,6 @@ export function layoutPriceCents(format: string) {
 export const DELIVERY_CENTS = 5000;
 export const PUBLICATION_SERVICE_CENTS = 7900;
 export const PRINT_RUN_CHOICES = [25, 50, 100, 200];
-// Existing 2–10-copy pricing awaits a separate quantity-price decision.
-const SMALL_RUN_MULTICOPY_UNIT_CENTS = 4000;
 export const productionSchema = z
   .object({
     format: z.string().max(20),
@@ -71,8 +61,7 @@ export function papersFor(format: string, pages?: number) {
   );
 }
 export function pagesFor(format: string, paper: string, publication = false) {
-  return [...SOFTCOVER_PRICING, ...(publication ? [POD_ENTRY] : [])]
-    .filter(x => x.format === format && x.paper === paper)
+  return SOFTCOVER_PRICING.filter(x => x.format === format && x.paper === paper)
     .map(x => x.pages)
     .sort((a, b) => a - b);
 }
@@ -121,7 +110,7 @@ export function printEntry(
     | "ebookRequested"
   >
 ) {
-  const e = [...SOFTCOVER_PRICING, POD_ENTRY].find(
+  const e = SOFTCOVER_PRICING.find(
     x => x.format === p.format && x.paper === p.paper && x.pages === p.pages
   );
   if (p.publication)
@@ -189,31 +178,7 @@ function physicalQuote(
   now: number
 ) {
   if (POD_QUANTITIES.includes(p.quantity)) {
-    const pod =
-      p.quantity === 1
-        ? {
-            unitCents: singleCopyPriceCents(p),
-            printCents: singleCopyPriceCents(p),
-            deliveryCents: SINGLE_COPY_DELIVERY_CENTS,
-            totalCents: singleCopyPriceCents(p) + SINGLE_COPY_DELIVERY_CENTS,
-          }
-        : isPodSpec(p)
-          ? podPrice(p.quantity)
-          : {
-              unitCents:
-                SMALL_RUN_MULTICOPY_UNIT_CENTS + smallRunSurchargeCents(p),
-              printCents:
-                (SMALL_RUN_MULTICOPY_UNIT_CENTS + smallRunSurchargeCents(p)) *
-                p.quantity,
-              deliveryCents,
-              totalCents:
-                deliveryCents === null
-                  ? null
-                  : (SMALL_RUN_MULTICOPY_UNIT_CENTS +
-                      smallRunSurchargeCents(p)) *
-                      p.quantity +
-                    deliveryCents,
-            };
+    const pod = smallRunPrice(p, p.quantity);
     const layoutCents =
       p.interior === "layout" ? layoutPriceCents(p.format) : 0;
     return {
